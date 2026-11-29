@@ -34,7 +34,7 @@
 <script defer src="/sac-event-tracking.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Sydney Automation Co.","url":"https://sydneyautomationco.com.au/","telephone":"+61422469739","email":"george@sydneyautomationco.com.au","address":{"@type":"PostalAddress","addressLocality":"Menai","addressRegion":"NSW","postalCode":"2234","addressCountry":"AU"},"geo":{"@type":"GeoCoordinates","latitude":-34.0167,"longitude":151.0167},"aggregateRating":{"@type":"AggregateRating","ratingValue":5.0,"reviewCount":18},"areaServed":"Sydney"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Pay Your Invoice Online","provider":{"@type":"LocalBusiness","name":"Sydney Automation Co.","url":"https://sydneyautomationco.com.au/"},"areaServed":"Sydney","description":"Pay a Sydney Automation Co. invoice online by card, securely via Stripe. Enter the total on your invoice, including GST, with a fixed quote to fix only after on-site diagnosis."}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does the diagnostic / service call fee cover?","acceptedAnswer":{"@type":"Answer","text":"The diagnostic / service call includes the first hour on site. George diagnoses the fault and then gives you a fixed quote to fix it — nothing is repaired or replaced until you approve that quote. The fee is confirmed by the C-Bus Doctor before you book."}},{"@type":"Question","name":"Is paying online secure?","acceptedAnswer":{"@type":"Answer","text":"Yes. Card payments are processed securely by Stripe. Sydney Automation Co. never sees or stores your card number."}},{"@type":"Question","name":"What if I do not have my invoice number?","acceptedAnswer":{"@type":"Answer","text":"Leave the invoice number blank and enter your name and the amount on your invoice. George will match the payment to your job."}},{"@type":"Question","name":"Can I pay by bank transfer instead?","acceptedAnswer":{"@type":"Answer","text":"Yes. Bank details are on your invoice, or call George on 0422 469 739 and he will send them to you."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does the diagnostic / service call fee cover?","acceptedAnswer":{"@type":"Answer","text":"The diagnostic / service call includes the first hour on site. George diagnoses the fault and then gives you a fixed quote to fix it — nothing is repaired or replaced until you approve that quote. George confirms the fee when he calls you."}},{"@type":"Question","name":"Is paying online secure?","acceptedAnswer":{"@type":"Answer","text":"Yes. Card payments are processed securely by Stripe. Sydney Automation Co. never sees or stores your card number."}},{"@type":"Question","name":"What if I do not have my invoice number?","acceptedAnswer":{"@type":"Answer","text":"Leave the invoice number blank and enter your name and the amount on your invoice. George will match the payment to your job."}},{"@type":"Question","name":"Can I pay by bank transfer instead?","acceptedAnswer":{"@type":"Answer","text":"Yes. Bank details are on your invoice, or call George on 0422 469 739 and he will send them to you."}}]}</script>
 <link href="/index.css" rel="stylesheet"/>
 </head>
 <body>
@@ -153,11 +153,17 @@
           <button id="pay-submit" type="submit" style="padding:16px 32px;background:#f07020;color:#fff;border:none;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;cursor:pointer;letter-spacing:0.5px;">Continue to secure payment &rarr;</button>
           <p style="color:#6a8cb5;font-size:13px;margin:0;text-align:center;">Secure card payment via Stripe &bull; No account needed &bull; Prefer bank transfer? Details are on your invoice, or call George on <a href="tel:0422469739" style="color:#f07020;">0422 469 739</a>.</p>
         </form>
-        <!-- STRIPE PAYMENT LINK: George — replace the STRIPE_PAYMENT_LINK value in the script below with your real Stripe Payment Link (from your Stripe Dashboard > Payment Links). Until you do, the button shows that online card payment is being set up and asks the visitor to call instead. -->
+        <div style="text-align:center;margin-top:28px;">
+          <p style="color:#f0f4ff;font-weight:800;font-size:17px;margin:0 0 12px;">Or scan to pay</p>
+          <a href="https://buy.stripe.com/5kQ00i47T03saf3e4i00002" target="_blank" rel="noopener" aria-label="Scan to pay — open secure Stripe payment">
+            <img src="/images/pay-qr.png" alt="Scan to pay with your phone camera" width="260" height="312" style="max-width:260px;width:100%;height:auto;border-radius:12px;display:block;margin:0 auto;" loading="lazy">
+          </a>
+          <p style="color:#a8c0e0;font-size:14px;margin:12px 0 0;">Scan to pay — point your phone camera at the code to open secure Stripe payment.</p>
+        </div>
+        <!-- STRIPE PAYMENT LINK: live link set 30 Nov 2026. -->
         <script>
-        // STRIPE PAYMENT LINK — replace this one value with your real Stripe Payment Link.
-        // Example of what it looks like: https://buy.stripe.com/abc123XYZ
-        var STRIPE_PAYMENT_LINK = "https://buy.stripe.com/REPLACE-WITH-YOUR-STRIPE-PAYMENT-LINK";
+        // STRIPE PAYMENT LINK — live link set 30 Nov 2026 by George.
+        var STRIPE_PAYMENT_LINK = "https://buy.stripe.com/5kQ00i47T03saf3e4i00002";
         async function handlePayForm(e) {
           e.preventDefault();
           var btn = document.getElementById('pay-submit');
@@ -193,7 +199,7 @@
       <div class="section-header" style="text-align:center;margin-bottom:32px;">
         <div class="tag">DIAGNOSTIC / SERVICE CALL</div>
         <h2>What the diagnostic visit covers</h2>
-        <p class="dim" style="max-width:640px;margin:16px auto 0;font-size:16px;line-height:1.8;">George visits, diagnoses the fault — lights stuck on, switches dead, scenes gone, blinds not working, system dead — and then gives you a fixed quote to fix it. The fee is confirmed by the C-Bus Doctor before you book. Nothing is repaired or replaced until you approve that quote.</p>
+        <p class="dim" style="max-width:640px;margin:16px auto 0;font-size:16px;line-height:1.8;">George visits, diagnoses the fault — lights stuck on, switches dead, scenes gone, blinds not working, system dead — and then gives you a fixed quote to fix it. George confirms the fee when he calls you. Nothing is repaired or replaced until you approve that quote.</p>
       </div>
       <div class="btns" style="justify-content:center;">
         <button type="button" class="btn btn-primary" onclick="window.__sacDoctorOpen && window.__sacDoctorOpen('cbus')">Talk to the C-Bus Doctor</button>
@@ -211,7 +217,7 @@
         <h2>Paying online — questions</h2>
       </div>
       <div class="container-sm">
-        <div class="faq-item"><div class="faq-q">What does the diagnostic / service call fee cover? <span>+</span></div><div class="faq-a">The diagnostic / service call includes the first hour on site. George diagnoses the fault and then gives you a fixed quote to fix it — nothing is repaired or replaced until you approve that quote. The fee is confirmed by the C-Bus Doctor before you book.</div></div>
+        <div class="faq-item"><div class="faq-q">What does the diagnostic / service call fee cover? <span>+</span></div><div class="faq-a">The diagnostic / service call includes the first hour on site. George diagnoses the fault and then gives you a fixed quote to fix it — nothing is repaired or replaced until you approve that quote. George confirms the fee when he calls you.</div></div>
         <div class="faq-item"><div class="faq-q">Is paying online secure? <span>+</span></div><div class="faq-a">Yes. Card payments are processed securely by Stripe. Sydney Automation Co. never sees or stores your card number.</div></div>
         <div class="faq-item"><div class="faq-q">What if I do not have my invoice number? <span>+</span></div><div class="faq-a">Leave the invoice number blank and enter your name and the amount on your invoice. George will match the payment to your job.</div></div>
         <div class="faq-item"><div class="faq-q">Can I pay by bank transfer instead? <span>+</span></div><div class="faq-a">Yes. Bank details are on your invoice, or call George on 0422 469 739 and he will send them to you.</div></div>
@@ -308,6 +314,6 @@ const floatCta=document.querySelector('.sac-float-cta');
 if(floatCta){window.addEventListener('scroll',()=>{floatCta.style.display=window.scrollY>300?'flex':'none';});}
 </script>
 <script defer src="/lead-capture.js"></script>
-<script defer src="/chatbot.js?v=20261130-doctor"></script>
+<script defer src="/chatbot.js?v=20261130-doctor2"></script>
 </body>
 </html>
