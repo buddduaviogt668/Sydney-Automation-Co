@@ -36,61 +36,61 @@
     '#sac-muse-widget{position:fixed;bottom:20px;right:20px;z-index:9999;font-family:\'Barlow\',sans-serif;display:flex;flex-direction:column;align-items:flex-end;gap:12px}',
     // Small floating button, hidden until it slides in after 8 seconds.
     // No badge, no bounce — it waits quietly until the visitor wants it.
-    '#sac-muse-bubble{width:52px;height:52px;background:#f07020;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(240,112,32,.4);cursor:pointer;border:0;transition:transform .35s ease,box-shadow .2s,opacity .35s ease;position:relative;opacity:0;transform:translateY(12px);pointer-events:none}',
+    '#sac-muse-bubble{width:64px;height:64px;background:#f07020;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(240,112,32,.4);cursor:pointer;border:0;transition:transform .35s ease,box-shadow .2s,opacity .35s ease;position:relative;opacity:0;transform:translateY(12px);pointer-events:none}',
     '#sac-muse-bubble.show{opacity:1;transform:translateY(0);pointer-events:auto}',
     '#sac-muse-bubble:hover{transform:scale(1.05);box-shadow:0 6px 16px rgba(240,112,32,.6)}',
     '#sac-muse-bubble svg{display:block}',
     // Visible voice invite: a labelled pill beside the mic button, so
     // 'Ask C-Bus Doctor — push to talk' is readable on first load, not
     // hidden inside the closed chat window.
-    '#sac-muse-label{background:#0d1e3c;border:1px solid #2a4a80;color:#f0f4ff;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4);opacity:0;transform:translateY(12px);pointer-events:none;transition:transform .35s ease,opacity .35s ease;white-space:nowrap}',
+    '#sac-muse-label{background:#0d1e3c;border:1px solid #2a4a80;color:#f0f4ff;border-radius:999px;padding:11px 16px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4);opacity:0;transform:translateY(12px);pointer-events:none;transition:transform .35s ease,opacity .35s ease;white-space:nowrap}',
     '#sac-muse-label.show{opacity:1;transform:translateY(0);pointer-events:auto}',
     '#sac-muse-label:hover{border-color:#f07020}',
 
     // Exit-intent teaser only: short, dismissible, shown once per session.
-    '#sac-doctor-teaser{width:300px;max-width:calc(100vw - 32px);background:#0d1e3c;border:1px solid #2a4a80;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.45);padding:14px 16px;color:#f0f4ff;font-size:13px;line-height:1.55;display:none;position:relative}',
+    '#sac-doctor-teaser{width:360px;max-width:calc(100vw - 32px);background:#0d1e3c;border:1px solid #2a4a80;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.45);padding:16px 18px;color:#f0f4ff;font-size:15px;line-height:1.55;display:none;position:relative}',
     '#sac-doctor-teaser.show{display:block}',
     '#sac-doctor-teaser p{margin:0;padding-right:18px}',
     '#sac-doctor-teaser .sac-teaser-close{position:absolute;top:6px;right:10px;color:#a8c0e0;cursor:pointer;font-size:20px;line-height:1;background:none;border:0;padding:0}',
     '#sac-doctor-teaser .sac-teaser-close:hover{color:#f07020}',
     '#sac-doctor-teaser .sac-teaser-btns{display:flex;gap:8px;margin-top:11px}',
-    '#sac-doctor-teaser .sac-teaser-btn{flex:1;background:#f07020;color:#fff;border:0;border-radius:8px;padding:9px 6px;font-weight:700;font-size:13px;cursor:pointer;font-family:\'Barlow\',sans-serif}',
+    '#sac-doctor-teaser .sac-teaser-btn{flex:1;background:#f07020;color:#fff;border:0;border-radius:8px;padding:12px 6px;font-weight:700;font-size:15px;cursor:pointer;font-family:\'Barlow\',sans-serif}',
     '#sac-doctor-teaser .sac-teaser-btn.alt{background:transparent;border:1px solid #f07020;color:#fff}',
     '#sac-doctor-teaser .sac-teaser-btn:hover{filter:brightness(1.1)}',
-    '#sac-muse-window{width:370px;max-width:calc(100vw - 32px);height:540px;max-height:calc(100vh - 110px);background:#0d1e3c;border:1px solid #2a4a80;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;transform:translateY(20px);opacity:0;transition:all .3s cubic-bezier(.175,.885,.32,1.275);visibility:hidden;overflow:hidden}',
+    '#sac-muse-window{width:450px;max-width:calc(100vw - 32px);height:680px;max-height:calc(100vh - 80px);background:#0d1e3c;border:1px solid #2a4a80;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;transform:translateY(20px);opacity:0;transition:all .3s cubic-bezier(.175,.885,.32,1.275);visibility:hidden;overflow:hidden}',
     '#sac-muse-window.open{transform:translateY(0);opacity:1;visibility:visible}',
-    '#sac-muse-header{background:linear-gradient(135deg,#1e3a66 0%,#0d1e3c 100%);padding:14px 18px;border-bottom:1px solid #2a4a80;display:flex;align-items:center;justify-content:space-between}',
-    '.sac-muse-title{color:#fff;font-family:\'Barlow Condensed\',sans-serif;font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}',
+    '#sac-muse-header{background:linear-gradient(135deg,#1e3a66 0%,#0d1e3c 100%);padding:18px 20px;border-bottom:1px solid #2a4a80;display:flex;align-items:center;justify-content:space-between}',
+    '.sac-muse-title{color:#fff;font-family:\'Barlow Condensed\',sans-serif;font-size:24px;font-weight:800;display:flex;align-items:center;gap:8px}',
     '.sac-muse-dot{width:8px;height:8px;background:#2ecc71;border-radius:50%;display:inline-block}',
-    '.sac-muse-sub{color:#a8c0e0;font-size:12px;margin-top:2px}',
-    '.sac-muse-close{color:#a8c0e0;cursor:pointer;font-size:26px;line-height:1;background:none;border:0;padding:0 4px}',
+    '.sac-muse-sub{color:#a8c0e0;font-size:14px;margin-top:2px}',
+    '.sac-muse-close{color:#a8c0e0;cursor:pointer;font-size:30px;line-height:1;background:none;border:0;padding:0 4px}',
     '.sac-muse-close:hover{color:#f07020}',
-    '#sac-muse-messages{flex:1;padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}',
-    '.sac-muse-msg{max-width:88%;padding:11px 14px;border-radius:12px;font-size:14px;line-height:1.55;animation:sacMuseFade .3s ease-out;white-space:pre-line}',
+    '#sac-muse-messages{flex:1;padding:22px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}',
+    '.sac-muse-msg{max-width:92%;padding:13px 16px;border-radius:12px;font-size:16px;line-height:1.6;animation:sacMuseFade .3s ease-out;white-space:pre-line}',
     '.sac-muse-msg.bot{background:#132647;color:#f0f4ff;border-bottom-left-radius:4px;align-self:flex-start}',
     '.sac-muse-msg.user{background:#f07020;color:#fff;border-bottom-right-radius:4px;align-self:flex-end}',
-    '.sac-muse-typing{display:inline-flex;gap:4px;padding:12px 14px;background:#132647;border-radius:12px;align-self:flex-start}',
-    '.sac-muse-typing i{width:7px;height:7px;background:#a8c0e0;border-radius:50%;animation:sacMuseTyping 1s infinite}',
+    '.sac-muse-typing{display:inline-flex;gap:5px;padding:14px 16px;background:#132647;border-radius:12px;align-self:flex-start}',
+    '.sac-muse-typing i{width:9px;height:9px;background:#a8c0e0;border-radius:50%;animation:sacMuseTyping 1s infinite}',
     '.sac-muse-typing i:nth-child(2){animation-delay:.15s}.sac-muse-typing i:nth-child(3){animation-delay:.3s}',
     '@keyframes sacMuseTyping{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}',
     '.sac-muse-options{display:flex;flex-direction:column;gap:8px;animation:sacMuseFade .3s ease-out}',
-    '.sac-muse-opt{background:rgba(255,255,255,.05);border:1px solid #2a4a80;color:#dbe7f7;padding:11px 14px;border-radius:9px;font-family:\'Barlow\',sans-serif;font-size:14px;font-weight:600;cursor:pointer;text-align:left;transition:all .18s}',
+    '.sac-muse-opt{background:rgba(255,255,255,.05);border:1px solid #2a4a80;color:#dbe7f7;padding:14px 16px;border-radius:9px;font-family:\'Barlow\',sans-serif;font-size:16px;font-weight:600;cursor:pointer;text-align:left;transition:all .18s}',
     '.sac-muse-opt:hover{background:rgba(240,112,32,.12);border-color:#f07020;color:#fff}',
     '.sac-muse-input-row{display:flex;gap:8px}',
-    '.sac-muse-input-row input{flex:1;background:#071426;color:#f0f4ff;border:1px solid #2a4a80;border-radius:9px;padding:11px 12px;font:15px \'Barlow\',sans-serif;outline:none}',
+    '.sac-muse-input-row input{flex:1;background:#071426;color:#f0f4ff;border:1px solid #2a4a80;border-radius:9px;padding:14px 14px;font:17px \'Barlow\',sans-serif;outline:none}',
     '.sac-muse-input-row input:focus{border-color:#f07020}',
-    '.sac-muse-send{background:#f07020;color:#fff;border:0;border-radius:9px;padding:11px 16px;font-weight:800;cursor:pointer;font-family:\'Barlow\',sans-serif}',
+    '.sac-muse-send{background:#f07020;color:#fff;border:0;border-radius:9px;padding:13px 18px;font-size:16px;font-weight:800;cursor:pointer;font-family:\'Barlow\',sans-serif}',
     // Push to talk: mic button beside the text input. Web Speech API only,
     // nothing is recorded or uploaded — the transcript just fills the box.
-    '.sac-muse-mic{background:transparent;border:1px solid #2a4a80;color:#dbe7f7;border-radius:9px;padding:11px 12px;font-size:16px;cursor:pointer;line-height:1}',
+    '.sac-muse-mic{background:transparent;border:1px solid #2a4a80;color:#dbe7f7;border-radius:9px;padding:13px 14px;font-size:20px;cursor:pointer;line-height:1}',
     '.sac-muse-mic:hover{border-color:#f07020}',
     '.sac-muse-mic.listening{background:#f07020;border-color:#f07020;color:#fff;animation:sacMuseTyping 1s infinite}',
-    '.sac-muse-call{display:block;text-align:center;background:#f07020;color:#fff!important;padding:12px 16px;border-radius:9px;font-weight:800;text-decoration:none;margin-top:4px}',
+    '.sac-muse-call{display:block;text-align:center;background:#f07020;color:#fff!important;padding:14px 18px;border-radius:9px;font-size:16px;font-weight:800;text-decoration:none;margin-top:4px}',
     '.sac-muse-call:hover{background:#ff8533}',
     '@keyframes sacMuseFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}',
     '#sac-muse-messages::-webkit-scrollbar{width:6px}',
     '#sac-muse-messages::-webkit-scrollbar-thumb{background:#2a4a80;border-radius:3px}',
-    '@media(max-width:480px){#sac-muse-window{width:calc(100vw - 24px);height:calc(100vh - 100px)}#sac-muse-widget{bottom:16px;right:12px}}'
+    '@media(max-width:480px){#sac-muse-window{width:calc(100vw - 16px);height:calc(100vh - 60px);max-height:calc(100vh - 60px)}#sac-muse-widget{bottom:16px;right:12px}}'
   ].join('\n');
   document.head.appendChild(style);
 
@@ -112,7 +112,7 @@
       '<div id="sac-muse-messages"></div>' +
     '</div>' +
     '<button id="sac-muse-label" type="button">\uD83C\uDFA4 Ask C-Bus Doctor &mdash; push to talk</button>' +
-    '<button id="sac-muse-bubble" type="button" aria-label="Ask C-Bus Doctor — push to talk"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>';
+    '<button id="sac-muse-bubble" type="button" aria-label="Ask C-Bus Doctor — push to talk"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>';
   document.body.appendChild(container);
 
   var label = document.getElementById('sac-muse-label');
@@ -419,6 +419,47 @@
     }
   };
 
+  // Attentive: remember what the visitor said and say it back, so the
+  // chat feels like it is listening, not just stepping through a form.
+  // Typing dots already show while the Doctor "thinks" (see bot()).
+  function recap() {
+    var bits = [];
+    if (answers.symptom) bits.push(answers.symptom);
+    if (answers.suburb) bits.push('in ' + answers.suburb);
+    if (answers.when) bits.push('started ' + answers.when.toLowerCase());
+    return bits.join(', ');
+  }
+  async function pickSymptom(text, next) {
+    answers.symptom = text;
+    await bot('Got it \u2014 ' + text + '. Thanks for telling me, I\u2019ll keep that in mind.', 400);
+    next();
+  }
+  // Name + phone capture, then run `next` (submitLead, or askWindow).
+  function askNamePhone(next) {
+    freeText('Your name', 'Next', function (name) {
+      answers.name = name;
+      freeText('Your phone number', 'Next', function (phone) {
+        answers.phone = phone;
+        next();
+      });
+    });
+  }
+  // Proactive: offer the soonest slot first — tomorrow morning — before
+  // asking them to pick a time. The window is preferred, never a
+  // confirmed booking; George confirms the exact time by phone.
+  async function offerBooking() {
+    var tomorrow = nextWorkingDays(1)[0];
+    var label = dayLabel(tomorrow) + ' morning (7-11am)';
+    await bot('Want me to book George for ' + dayLabel(tomorrow) + ' morning? That\u2019s the soonest I can offer \u2014 he confirms the exact time by phone.', 400);
+    options([
+      { text: 'Yes \u2014 book George for ' + dayLabel(tomorrow) + ' morning', action: function () { answers.window = label; askNamePhone(submitLead); } },
+      { text: 'Let me pick another time', action: function () { askNamePhone(askWindow); } },
+      { text: 'Not yet, just the diagnosis for now', action: function () {
+        bot('No problem at all \u2014 I\u2019ve got everything here whenever you\u2019re ready. Just tap Start again, or call George on 0422 469 739.', 400).then(function () { callLink(); restartOption(); });
+      } }
+    ]);
+  }
+
   // Entry point. preset is 'cbus', 'dynalite', or undefined (visitor picks).
   async function startConversation(preset) {
     answers = {};
@@ -426,7 +467,7 @@
     if (preset === 'dynalite') {
       setDoctor('Dynalite Doctor');
       answers.system = 'Signify Dynalite';
-      await bot('Hi, I\u2019m the Dynalite Doctor. What\u2019s your Dynalite doing?');
+      await bot('Hi, I\u2019m the Dynalite Doctor \u2014 really glad you found me. Sorry your Dynalite is playing up; let\u2019s work it out together. What\u2019s it doing?');
       await bot('Pick the closest one — I\u2019ll ask a few quick questions, then tell you the likely cause.', 400);
       dynaliteSymptoms();
       return;
@@ -434,12 +475,12 @@
     if (preset === 'cbus') {
       setDoctor('C-Bus Doctor');
       answers.system = 'Clipsal C-Bus';
-      await bot('Hi, I\u2019m the C-Bus Doctor. What\u2019s your C-Bus doing?');
+      await bot('Hi, I\u2019m the C-Bus Doctor \u2014 really glad you found me. Sorry your C-Bus is playing up; let\u2019s sort it out together. What\u2019s it doing?');
       await bot('Pick the closest one — I\u2019ll ask a few quick questions, then tell you the likely cause.', 400);
       cbusSymptoms();
       return;
     }
-    await bot('Hi — is it a C-Bus system or a Dynalite system?');
+    await bot('Hi, welcome \u2014 I\u2019m the C-Bus Doctor. Sorry something\u2019s playing up at your place; I\u2019m here to help, and I\u2019ll listen properly. Is it a C-Bus system or a Dynalite system?');
     await bot('Ask C-Bus Doctor — push to talk. Tap the mic and tell me what\u2019s happening, or just type. I\u2019ll read my answers aloud in a British voice once you\u2019ve talked.', 400);
     if (SpeechRec) {
       options([
@@ -461,8 +502,8 @@
   // routes it by keyword, and keeps talking. Typing is the fallback.
   async function voiceFirst() {
     voiceMode = true;
-    await bot('Listening — tell me what\u2019s happening with your lights, switches or blinds.', 300);
-    listenOnce(function (heard) {
+    await bot('I\u2019m listening \u2014 take your time, tell me what\u2019s happening with your lights, switches or blinds.', 300);
+    listenOnce(async function (heard) {
       user(heard);
       var t = heard.toLowerCase();
       if (t.indexOf('dynalite') !== -1) { setDoctor('Dynalite Doctor'); answers.system = 'Signify Dynalite'; dynaliteSymptoms(); return; }
@@ -474,6 +515,7 @@
       else if (t.indexOf('by themselves') !== -1 || t.indexOf('turn themselves on') !== -1 || t.indexOf('on their own') !== -1) answers.symptom = 'Lights turning on by themselves';
       else if (t.indexOf('dead') !== -1 || t.indexOf('won\u2019t turn on') !== -1 || t.indexOf('wont turn on') !== -1 || t.indexOf('not working') !== -1) answers.symptom = 'Lights dead / won\u2019t turn on';
       else answers.symptom = 'Something else';
+      await bot('Thanks \u2014 I heard \u201c' + heard + '\u201d. So that\u2019s ' + answers.symptom + ' \u2014 I\u2019ll keep that in mind.', 400);
       askScope();
     }, function () {
       bot('I didn\u2019t catch that — tap a button below, or type it instead.', 300);
@@ -483,22 +525,22 @@
 
   function cbusSymptoms() {
     options([
-      { text: 'Lights stuck on', action: function () { answers.symptom = 'Lights stuck on'; askScope(); } },
-      { text: 'Lights dead / won\u2019t turn on', action: function () { answers.symptom = 'Lights dead / won\u2019t turn on'; askScope(); } },
-      { text: 'Switches not working', action: function () { answers.symptom = 'Switches not working'; askScope(); } },
-      { text: 'Blinds not working', action: function () { answers.symptom = 'Blinds not working'; askScope(); } },
-      { text: 'Lights turning on by themselves', action: function () { answers.symptom = 'Lights turning on by themselves'; askScope(); } },
-      { text: 'Something else', action: function () { answers.symptom = 'Something else'; askScope(); } }
+      { text: 'Lights stuck on', action: function () { pickSymptom('Lights stuck on', askScope); } },
+      { text: 'Lights dead / won\u2019t turn on', action: function () { pickSymptom('Lights dead / won\u2019t turn on', askScope); } },
+      { text: 'Switches not working', action: function () { pickSymptom('Switches not working', askScope); } },
+      { text: 'Blinds not working', action: function () { pickSymptom('Blinds not working', askScope); } },
+      { text: 'Lights turning on by themselves', action: function () { pickSymptom('Lights turning on by themselves', askScope); } },
+      { text: 'Something else', action: function () { pickSymptom('Something else', askScope); } }
     ]);
   }
 
   function dynaliteSymptoms() {
     options([
-      { text: 'Scenes gone', action: function () { answers.symptom = 'Scenes gone'; askDynaliteDetail(); } },
-      { text: 'Keypads not responding', action: function () { answers.symptom = 'Keypads not responding'; askDynaliteDetail(); } },
-      { text: 'Lights stuck on', action: function () { answers.symptom = 'Lights stuck on'; askDynaliteDetail(); } },
-      { text: 'System dead / nothing responds', action: function () { answers.symptom = 'System dead / nothing responds'; askDynaliteDetail(); } },
-      { text: 'Something else', action: function () { answers.symptom = 'Something else'; askDynaliteDetail(); } }
+      { text: 'Scenes gone', action: function () { pickSymptom('Scenes gone', askDynaliteDetail); } },
+      { text: 'Keypads not responding', action: function () { pickSymptom('Keypads not responding', askDynaliteDetail); } },
+      { text: 'Lights stuck on', action: function () { pickSymptom('Lights stuck on', askDynaliteDetail); } },
+      { text: 'System dead / nothing responds', action: function () { pickSymptom('System dead / nothing responds', askDynaliteDetail); } },
+      { text: 'Something else', action: function () { pickSymptom('Something else', askDynaliteDetail); } }
     ]);
   }
 
@@ -506,12 +548,12 @@
   // which system it is before continuing.
   function genericSymptoms() {
     options([
-      { text: 'Lights stuck on', action: function () { answers.symptom = 'Lights stuck on'; askSystemAfterSymptom(); } },
-      { text: 'Lights dead / won\u2019t turn on', action: function () { answers.symptom = 'Lights dead / won\u2019t turn on'; askSystemAfterSymptom(); } },
-      { text: 'Switches not working', action: function () { answers.symptom = 'Switches not working'; askSystemAfterSymptom(); } },
-      { text: 'Blinds not working', action: function () { answers.symptom = 'Blinds not working'; askSystemAfterSymptom(); } },
-      { text: 'Lights turning on by themselves', action: function () { answers.symptom = 'Lights turning on by themselves'; askSystemAfterSymptom(); } },
-      { text: 'Something else', action: function () { answers.symptom = 'Something else'; askSystemAfterSymptom(); } }
+      { text: 'Lights stuck on', action: function () { pickSymptom('Lights stuck on', askSystemAfterSymptom); } },
+      { text: 'Lights dead / won\u2019t turn on', action: function () { pickSymptom('Lights dead / won\u2019t turn on', askSystemAfterSymptom); } },
+      { text: 'Switches not working', action: function () { pickSymptom('Switches not working', askSystemAfterSymptom); } },
+      { text: 'Blinds not working', action: function () { pickSymptom('Blinds not working', askSystemAfterSymptom); } },
+      { text: 'Lights turning on by themselves', action: function () { pickSymptom('Lights turning on by themselves', askSystemAfterSymptom); } },
+      { text: 'Something else', action: function () { pickSymptom('Something else', askSystemAfterSymptom); } }
     ]);
   }
 
@@ -536,7 +578,7 @@
   }
 
   async function askScope() {
-    await bot('How much of it is affected?');
+    await bot('Thanks \u2014 ' + (answers.symptom || 'that') + ', got it. How much of it is affected?');
     options([
       { text: 'All of it', action: function () { answers.scope = 'All of it'; askWhen(); } },
       { text: 'Some lights or rooms', action: function () { answers.scope = 'Some lights or rooms'; askWhen(); } },
@@ -545,7 +587,7 @@
   }
 
   async function askWhen() {
-    await bot('When did it start?');
+    await bot('Thanks. When did it start?');
     options([
       { text: 'Just started today', action: function () { answers.when = 'Just started today'; askSuburb(); } },
       { text: 'This week', action: function () { answers.when = 'This week'; askSuburb(); } },
@@ -555,7 +597,7 @@
   }
 
   async function askSuburb() {
-    await bot('Which suburb are you in?');
+    await bot('Got it \u2014 ' + (answers.symptom || 'that') + ', started ' + (answers.when || 'recently').toLowerCase() + '. Which suburb are you in? I\u2019ll remember all of this.');
     freeText('e.g. Menai, Bondi, Mosman', 'Next', function (v) {
       answers.suburb = v;
       giveDiagnosis();
@@ -596,18 +638,20 @@
         extra += '\nKeypads lighting up but not responding usually means the DyNet messages aren\u2019t getting through — a network fault, not a power fault.';
       }
     }
-    await bot('Here\u2019s my best read on it:\n\n' + d.cause + extra, 700);
+    await bot('Here\u2019s my best read on it \u2014 ' + recap() + ':\n\n' + d.cause + extra, 700);
     await bot('One safe thing to try: ' + d.safe, 600);
     await bot('To know for sure, George diagnoses it on site with the manufacturer software — Toolkit for C-Bus, System Builder for Dynalite. A general electrician can\u2019t see this without it.', 500);
     track('doctor_diag_diagnosed', { symptom: answers.symptom, system: answers.system });
-    await bot('Want me to book George in? I just need your name and number.', 400);
-    freeText('Your name', 'Next', function (name) {
-      answers.name = name;
-      freeText('Your phone number', 'Next', function (phone) {
-        answers.phone = phone;
-        askWindow();
-      });
-    });
+    await bot('Does that sound like what\u2019s happening with your ' + (answers.symptom || 'system') + (answers.suburb ? ' in ' + answers.suburb : '') + '?', 400);
+    options([
+      { text: 'Yes, that sounds right', action: function () { offerBooking(); } },
+      { text: 'Not quite \u2014 let me add more', action: function () {
+        freeText('Tell me a bit more about it', 'Send', function (v) {
+          answers.extraDetail = v;
+          bot('Thanks \u2014 I\u2019ve noted that, and George will see it too.').then(function () { offerBooking(); });
+        });
+      } }
+    ]);
   }
 
   async function askWindow() {
@@ -635,6 +679,7 @@
       'Preferred visit window: ' + (answers.window || ''),
       'Suburb: ' + (answers.suburb || '')
     ].join('\n');
+    if (answers.extraDetail) transcript += '\nVisitor added: ' + answers.extraDetail;
     var urgent = (dk === 'stuck' || dk === 'dead' || dk === 'dyn_stuck' || dk === 'dyn_dead');
     var data = {
       path: 'cbus-doctor',
