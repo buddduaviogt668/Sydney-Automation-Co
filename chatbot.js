@@ -25,6 +25,11 @@
 // service 'Dynalite diagnostic visit'.
 // No pricing, no licence claim, no banned phrases, no unlaunched app,
 // no discontinued controller recommended.
+// NO FEE STEP (George, 30 Nov 2026): the Doctor never states a call-out
+// amount in-chat — no diagnostic-fee step before booking, and no payment
+// step. Triage/diagnosis in the chat is free; George tells the visitor
+// the call-out himself when he talks to them. Do not re-add a
+// fee-disclosure step without George's say-so.
 // Controller mentioned only where relevant: 5500AC2 is the preferred
 // option, 5500NAC2 as the alternative.
 (function () {
