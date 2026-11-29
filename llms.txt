@@ -35,9 +35,9 @@ Sydney Automation Co. carries replacement modules directly in mobile service van
 
 ## Transparent Pricing Structure
 
-- **Residential On-Site Diagnostic Assessment:** $280 fixed assessment (includes comprehensive multimeter line testing, burden verification, C-Bus Toolkit or Dynalite System Builder software bus scan, and written fault report).
-- **Hourly Service & Programming Rate:** $150/hr for subsequent repairs and custom programming.
-- **Commercial & Strata Assessment:** $450 fixed diagnostic call-out.
+- **Diagnostic Assessment:** Diagnosis first, on site, with comprehensive multimeter line testing, burden verification, a C-Bus Toolkit or Dynalite System Builder software bus scan, and a written fault report. George confirms the fee when he calls you.
+- **Repairs & Programming:** Quoted as a fixed quote after diagnosis — no hourly billing, no open-ended charges.
+- **Commercial & Strata Assessment:** Diagnosis first, on site, with a fixed quote after assessment. George confirms the fee when he calls you.
 - **Component Replacement:** Quoted transparently before installation based on exact manufacturer module requirements.
 
 ## Greater Sydney Service Coverage
