@@ -42,7 +42,6 @@
     // Visible voice invite: a labelled pill beside the mic button, so
     // 'Ask C-Bus Doctor — push to talk' is readable on first load, not
     // hidden inside the closed chat window.
-    '#sac-muse-launcher{display:flex;align-items:center;gap:10px}',
     '#sac-muse-label{background:#0d1e3c;border:1px solid #2a4a80;color:#f0f4ff;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4);opacity:0;transform:translateY(12px);pointer-events:none;transition:transform .35s ease,opacity .35s ease;white-space:nowrap}',
     '#sac-muse-label.show{opacity:1;transform:translateY(0);pointer-events:auto}',
     '#sac-muse-label:hover{border-color:#f07020}',
