@@ -143,4 +143,102 @@
       submit.disabled = false; submit.textContent = 'Try again';
     }
   });
+  /* ===== SITEWIDE LEAD POPUP (moved from PR #21 homepage-only popup) =====
+     Centred lead-capture popup on every page that loads lead-capture.js.
+     Shows once per visitor: 8 seconds after load, or on desktop exit intent
+     (mouse leaves the top of the viewport), whichever comes first.
+     Closed/dismissed or submitted visitors are not shown it again for 30 days
+     (localStorage sacHomePopupV1 — same key as PR #21, so a visitor who saw
+     the homepage popup is not shown it again on another page).
+     Submits to the SAME /api/leads endpoint as the existing forms, same
+     payload shape, path 'sitewide-popup'. No new backend.
+     Guard: if a page already contains #sac-home-popup (e.g. PR #21's inline
+     homepage popup, if that PR merges first), this does nothing — no double popup. */
+  if (!document.getElementById('sac-home-popup')) {
+    var sacPopupKey = 'sacHomePopupV1';
+    var sacPopupThirtyDays = 30 * 24 * 60 * 60 * 1000;
+    var sacPopupWrap = document.createElement('div');
+    sacPopupWrap.innerHTML = `
+    <div id="sac-home-popup" role="dialog" aria-modal="true" aria-labelledby="sac-home-popup-title" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:1200;align-items:center;justify-content:center;padding:16px;background:rgba(4,15,35,0.72);">
+      <div style="position:relative;width:100%;max-width:460px;max-height:92vh;overflow:auto;background:#0e1f3d;color:#f0f4ff;border:1px solid #2a4a80;border-radius:18px;padding:28px 24px 24px;box-shadow:0 24px 60px rgba(0,0,0,0.5);font-family:'Barlow',sans-serif;">
+        <button id="sac-home-popup-close" type="button" aria-label="Close" style="position:absolute;top:10px;right:14px;background:transparent;border:0;color:#a8c0e0;font-size:30px;line-height:1;cursor:pointer;">&times;</button>
+        <div style="display:inline-block;background:rgba(240,112,32,0.12);border:1px solid rgba(240,112,32,0.4);border-radius:50px;padding:6px 16px;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#f07020;margin-bottom:12px;">Free C-Bus Health Check</div>
+        <h2 id="sac-home-popup-title" style="font-family:'Barlow Condensed',sans-serif;font-size:clamp(26px,5vw,32px);font-weight:900;color:#fff;margin:0 32px 8px 0;line-height:1.15;">Not sure what's wrong with your C-Bus?</h2>
+        <p style="color:#a8c0e0;font-size:15px;line-height:1.6;margin:0 0 16px;">Leave your details and George will call you back — or grab a free brochure while you're here.</p>
+        <a href="tel:0422469739" style="display:block;text-align:center;padding:14px 20px;background:#f07020;color:#fff;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;text-decoration:none;letter-spacing:0.5px;margin-bottom:16px;">Call 0422 469 739</a>
+        <form id="sac-home-popup-form">
+          <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true"><input id="sac-popup-website" type="text" tabindex="-1" autocomplete="off" placeholder="Website"></div>
+          <div style="margin-bottom:12px;"><input id="sac-popup-name" type="text" placeholder="Your Name *" required style="width:100%;padding:13px 16px;background:#071426;border:1px solid #2a4a80;border-radius:10px;color:#f0f4ff;font-size:15px;font-family:Barlow,sans-serif;outline:none;"></div>
+          <div style="margin-bottom:12px;"><input id="sac-popup-phone" type="tel" placeholder="Phone Number *" required style="width:100%;padding:13px 16px;background:#071426;border:1px solid #2a4a80;border-radius:10px;color:#f0f4ff;font-size:15px;font-family:Barlow,sans-serif;outline:none;"></div>
+          <div style="margin-bottom:12px;"><label for="sac-popup-need" style="display:block;color:#a8c0e0;font-size:13px;font-weight:700;margin-bottom:6px;">What do you need?</label>
+            <select id="sac-popup-need" required style="width:100%;padding:13px 16px;background:#071426;border:1px solid #2a4a80;border-radius:10px;color:#f0f4ff;font-size:15px;font-family:Barlow,sans-serif;outline:none;">
+              <option value="">Choose one *</option>
+              <option>C-Bus not working</option>
+              <option>Health Check</option>
+              <option>New install</option>
+              <option>Strata</option>
+              <option>Aged care</option>
+            </select>
+          </div>
+          <div id="sac-popup-result" role="status" aria-live="polite" style="min-height:20px;margin-bottom:8px;"></div>
+          <button id="sac-popup-submit" type="submit" style="width:100%;padding:16px 32px;background:#f07020;color:#fff;border:none;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;cursor:pointer;letter-spacing:0.5px;">Call me back &rarr;</button>
+        </form>
+        <p style="font-size:13px;color:#8fa8cb;line-height:1.6;margin:16px 0 0;text-align:center;">Free brochures: <a href="/ndis-automation-brochure" style="color:#fff;">NDIS home automation</a> &middot; <a href="/cbus-dynalite-maintenance-brochure" style="color:#fff;">C-Bus / Dynalite maintenance</a><br>George reviews every request personally and responds within 2 business hours.</p>
+      </div>
+    </div>`;
+    document.body.appendChild(sacPopupWrap);
+    var sacPopup = document.getElementById('sac-home-popup');
+    var sacPopupSeen = false;
+    try { var sacPopupT = parseInt(localStorage.getItem(sacPopupKey) || '0', 10); sacPopupSeen = sacPopupT && (Date.now() - sacPopupT) < sacPopupThirtyDays; } catch (e) {}
+    if (!sacPopupSeen) {
+      var sacPopupShown = false;
+      var sacPopupShow = function (source) {
+        if (sacPopupShown) return; sacPopupShown = true;
+        sacPopup.style.display = 'flex'; sacPopup.setAttribute('aria-hidden', 'false');
+        track('lead_popup_shown', {source: source, page_location: location.pathname});
+        var sacPopupName = document.getElementById('sac-popup-name'); if (sacPopupName) sacPopupName.focus();
+      };
+      var sacPopupHide = function () { sacPopup.style.display = 'none'; sacPopup.setAttribute('aria-hidden', 'true'); try { localStorage.setItem(sacPopupKey, String(Date.now())); } catch (e) {} };
+      setTimeout(function () { sacPopupShow('timer_8s'); }, 8000);
+      document.addEventListener('mouseout', function (e) { if (!e.relatedTarget && e.clientY <= 0) sacPopupShow('exit_intent'); });
+      document.getElementById('sac-home-popup-close').addEventListener('click', sacPopupHide);
+      sacPopup.addEventListener('click', function (e) { if (e.target === sacPopup) sacPopupHide(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sacPopupShown) sacPopupHide(); });
+      window.__sacHomePopupShow = sacPopupShow;
+      document.getElementById('sac-home-popup-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var sacBtn = document.getElementById('sac-popup-submit');
+        var sacResult = document.getElementById('sac-popup-result');
+        var sacNeed = document.getElementById('sac-popup-need').value;
+        var sacData = {
+          path: 'sitewide-popup',
+          name: document.getElementById('sac-popup-name').value.trim(),
+          phone: document.getElementById('sac-popup-phone').value.trim(),
+          email: '',
+          system: sacNeed,
+          location: '',
+          message: 'Popup enquiry — what they need: ' + sacNeed,
+          website: document.getElementById('sac-popup-website').value.trim(),
+          sourcePage: location.href,
+          submissionId: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)
+        };
+        sacBtn.disabled = true; sacBtn.textContent = 'Sending...'; sacResult.innerHTML = '';
+        try {
+          var sacR = await fetch('/api/leads', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(sacData)});
+          var sacP = await sacR.json().catch(function () { return {}; });
+          if (!sacR.ok || !sacP.ok || !sacP.id || sacP.provider === 'fallback') throw new Error(sacP.error || 'submission_failed');
+          track('generate_lead', {lead_path: 'sitewide-popup', system: sacData.system});
+          try { localStorage.setItem(sacPopupKey, String(Date.now())); } catch (err) {}
+          sacResult.innerHTML = '<p style="color:#b7f7ce;font-weight:700;">&#10003; Details received! George will call you back within 2 business hours. For urgent faults, call <a href="tel:0422469739" style="color:#fff;">0422 469 739</a>.</p>';
+          document.getElementById('sac-home-popup-form').reset();
+          sacBtn.textContent = 'Sent ✓';
+        } catch (err) {
+          sacResult.innerHTML = '<p style="color:#ffb4a5;font-weight:700;">We could not send your details just now. Please call <a href="tel:0422469739" style="color:#fff;">0422 469 739</a> or email <a href="mailto:service@sydneyautomationco.com.au" style="color:#fff;">service@sydneyautomationco.com.au</a>.</p>';
+          sacBtn.disabled = false; sacBtn.textContent = 'Try again';
+        }
+      });
+    }
+  }
+  /* ===== /SITEWIDE LEAD POPUP ===== */
+
 })();
