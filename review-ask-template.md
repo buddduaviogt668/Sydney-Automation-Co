@@ -81,3 +81,21 @@ george@sydneyautomationco.com.au
 | Date | Client | Job / Health Check | Sent (text/email) | Review left? |
 |------|--------|--------------------|-------------------|--------------|
 |      |        |                    |                   |              |
+
+---
+
+## Post-job review ask step (website)
+
+After every paid job and every Health Check, the client also sees the ask on the site:
+
+- **Health Check page** (`/cbus-health-check-sydney`): a band headed "Loved the visit? Leave George a Google review." — links to `/leave-a-review`.
+- **Homepage and repair page** (`/` and `/cbus-repair-sydney`): a "Had a visit from George?" band — links to `/leave-a-review`.
+- **Reviews page** (`/leave-a-review`): the Google review link front and centre, the 3-step how-to, and all 12 real homepage reviews in full.
+- **In the C-Bus Doctor chat** (follow-up, not yet built — needs a `chatbot.js` change): after a diagnostic is submitted and a visit is booked, show "Loved the visit? Leave George a Google review" with the same link. Do not add it to the chat until that change is made and tested.
+
+## Goal
+
+- **Now:** 18 five-star Google reviews, 5.0 rating.
+- **Next milestone:** 25 reviews.
+- **Then:** 30 reviews by Christmas.
+- The `/leave-a-review` page shows the live count (18 of 25, 7 to go) — update the number and the progress bar on that page every time a new review lands.
