@@ -2,7 +2,8 @@
 // Conversational diagnostic chat. Replaces the old static SAC diagnostic
 // chatbot. One question at a time: system -> symptom -> scope ->
 // when it started -> suburb -> likely cause + one safe thing to try ->
-// name + phone -> preferred visit window -> lead via the site's existing
+// name + phone -> email (optional) + street address (optional) ->
+// preferred visit window -> lead via the site's existing
 // /api/leads endpoint (path 'cbus-doctor' \u2014 customer-facing name is
 // "C-Bus Doctor" / "CBus/Dynalite Doctor", never "Muse").
 // No new backend. No live Outlook booking from the browser: the visitor
@@ -272,13 +273,17 @@
     messages.appendChild(wrap);
     scrollDown();
   }
-  function freeText(placeholder, buttonLabel, onSubmit) {
+  // opts: { skipLabel, inputType, validate } — validate(v) returns an
+  // error string, or null when the value is fine. Skip passes null to
+  // onSubmit, so optional questions never block the flow.
+  function freeText(placeholder, buttonLabel, onSubmit, opts) {
+    opts = opts || {};
     var wrap = document.createElement('div');
     wrap.className = 'sac-muse-options';
     var row = document.createElement('div');
     row.className = 'sac-muse-input-row';
     var input = document.createElement('input');
-    input.type = 'text';
+    input.type = opts.inputType || 'text';
     input.placeholder = placeholder;
     input.setAttribute('aria-label', placeholder);
     var send = document.createElement('button');
@@ -321,10 +326,26 @@
     var go = function () {
       var v = input.value.trim();
       if (!v) { input.focus(); return; }
+      if (opts.validate) {
+        var err = opts.validate(v);
+        if (err) { bot(err, 300); input.focus(); return; }
+      }
       wrap.remove();
       user(v);
       onSubmit(v);
     };
+    if (opts.skipLabel) {
+      var skip = document.createElement('button');
+      skip.type = 'button';
+      skip.className = 'sac-muse-opt';
+      skip.textContent = opts.skipLabel;
+      skip.onclick = function () {
+        wrap.remove();
+        user(opts.skipLabel);
+        onSubmit(null);
+      };
+      wrap.appendChild(skip);
+    }
     send.onclick = go;
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
     row.appendChild(input);
@@ -474,14 +495,54 @@
     await bot('Got it \u2014 ' + text + '. That sounds frustrating. Thanks for telling me, I\u2019ll keep that in mind.', 400);
     next();
   }
-  // Name + phone capture, then run `next` (submitLead, or askWindow).
+  // Name + phone, then email (optional) + street address (optional),
+  // then run `next` (submitLead, or askWindow). One question at a time,
+  // conversational — neither email nor address is required to proceed.
   function askNamePhone(next) {
     freeText('Your name', 'Next', function (name) {
       answers.name = name;
       freeText('Your phone number', 'Next', function (phone) {
         answers.phone = phone;
-        next();
+        askEmail(next);
       });
+    });
+  }
+  function askEmail(next) {
+    bot('Thanks, ' + (answers.name || 'there') + ' \u2014 what\u2019s your email, so George can confirm the visit and send the details after the diagnosis?', 400).then(function () {
+      freeText('Your email address', 'Next', function (email) {
+        answers.email = email || '';
+        askAddress(next);
+      }, {
+        skipLabel: 'Skip \u2014 no email',
+        inputType: 'email',
+        validate: function (v) {
+          return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+            ? null
+            : 'That email doesn\u2019t look quite right \u2014 have another go, or tap Skip and I\u2019ll just use your phone.';
+        }
+      });
+    });
+  }
+  // Address type first, then the address itself — a home address for
+  // a house, a building address for a business / strata. Both optional.
+  function askAddress(next) {
+    bot('One more, ' + (answers.name || 'there') + ' \u2014 is this your home address, or a business / building address?', 400).then(function () {
+      options([
+        { text: 'Home address', action: function () { answers.addressType = 'Home'; askAddressLine(next, 'home'); } },
+        { text: 'Business / building address', action: function () { answers.addressType = 'Business / building'; askAddressLine(next, 'business'); } },
+        { text: 'Skip \u2014 suburb only', action: function () { answers.addressType = ''; answers.address = ''; next(); } }
+      ]);
+    });
+  }
+  function askAddressLine(next, kind) {
+    var prompt = kind === 'home'
+      ? 'What\u2019s your home address for the visit?'
+      : 'What\u2019s the business / building address for the visit?';
+    bot(prompt + ' If you\u2019d rather not share it yet, just tap Skip \u2014 ' + (answers.suburb || 'your suburb') + ' is enough for now.', 400).then(function () {
+      freeText(kind === 'home' ? 'e.g. 12 Smith St, ' + (answers.suburb || 'Menai') : 'e.g. 10 Smith St, ' + (answers.suburb || 'Sydney') + ' \u2014 building / level if any', 'Next', function (address) {
+        answers.address = address || '';
+        next();
+      }, { skipLabel: 'Skip \u2014 suburb only' });
     });
   }
   // Proactive: offer the soonest slot first \u2014 tomorrow morning \u2014 before
@@ -717,7 +778,10 @@
       (isDynalite() ? 'Keypads: ' + (answers.dynaliteKeypads || '') + '\n' : '') +
       'Likely cause: ' + (isDynalite() ? DYN_DIAGNOSES[dk].cause : DIAGNOSES[dk].cause),
       'Preferred visit window: ' + (answers.window || ''),
-      'Suburb: ' + (answers.suburb || '')
+      'Suburb: ' + (answers.suburb || ''),
+      'Email: ' + (answers.email || 'Not supplied'),
+      'Address type: ' + (answers.addressType || 'Not supplied'),
+      'Visit address: ' + (answers.address || 'Not supplied \u2014 suburb only')
     ].join('\n');
     if (answers.extraDetail) transcript += '\nVisitor added: ' + answers.extraDetail;
     var urgent = (dk === 'stuck' || dk === 'dead' || dk === 'dyn_stuck' || dk === 'dyn_dead');
@@ -725,7 +789,9 @@
       path: 'cbus-doctor',
       name: answers.name || '',
       phone: answers.phone || '',
-      email: '',
+      email: answers.email || '',
+      address: answers.address || '',
+      addressType: answers.addressType || '',
       system: answers.system || '',
       location: answers.suburb || '',
       urgency: urgent ? 'System currently down' : 'This week',
@@ -757,6 +823,8 @@
       try {
         var fsData = {
           name: data.name, phone: data.phone, email: data.email,
+          address: data.address,
+          addressType: data.addressType,
           location: data.location, path: 'C-Bus / Dynalite Doctor diagnostic',
           system: data.system, urgency: data.urgency, service: data.service,
           message: data.message, sourcePage: data.sourcePage,
