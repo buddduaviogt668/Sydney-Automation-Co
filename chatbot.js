@@ -1,19 +1,19 @@
-// C-Bus Doctor & Dynalite Doctor — Sydney Automation Co.
+// C-Bus Doctor & Dynalite Doctor \u2014 Sydney Automation Co.
 // Conversational diagnostic chat. Replaces the old static SAC diagnostic
 // chatbot. One question at a time: system -> symptom -> scope ->
 // when it started -> suburb -> likely cause + one safe thing to try ->
 // name + phone -> preferred visit window -> lead via the site's existing
-// /api/leads endpoint (path 'cbus-doctor' — customer-facing name is
+// /api/leads endpoint (path 'cbus-doctor' \u2014 customer-facing name is
 // "C-Bus Doctor" / "CBus/Dynalite Doctor", never "Muse").
 // No new backend. No live Outlook booking from the browser: the visitor
 // picks a PREFERRED window and George confirms the exact time by phone.
 // The lead email to service@sydneyautomationco.com.au carries the full
 // diagnostic transcript and the preferred window, so the job can be
 // booked straight into Outlook from that email.
-// Customer-facing names are "C-Bus Doctor" and "Dynalite Doctor" only —
+// Customer-facing names are "C-Bus Doctor" and "Dynalite Doctor" only \u2014
 // the word "Muse" never appears in anything a visitor sees.
-// Voice-first, like Google Assistant: the invite is "Ask C-Bus Doctor —
-// push to talk". Tap the mic and speak — speech-to-text fills the
+// Voice-first, like Google Assistant: the invite is "Ask C-Bus Doctor \u2014
+// push to talk". Tap the mic and speak \u2014 speech-to-text fills the
 // answer, and the Doctor reads its reply aloud in a woman's British
 // voice (speechSynthesis, en-GB).
 // Typing is always the fallback. Gentle by design: small floating
@@ -35,13 +35,13 @@
   style.textContent = [
     '#sac-muse-widget{position:fixed;bottom:20px;right:20px;z-index:9999;font-family:\'Barlow\',sans-serif;display:flex;flex-direction:column;align-items:flex-end;gap:12px}',
     // Small floating button, hidden until it slides in after 8 seconds.
-    // No badge, no bounce — it waits quietly until the visitor wants it.
+    // No badge, no bounce \u2014 it waits quietly until the visitor wants it.
     '#sac-muse-bubble{width:64px;height:64px;background:#f07020;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(240,112,32,.4);cursor:pointer;border:0;transition:transform .35s ease,box-shadow .2s,opacity .35s ease;position:relative;opacity:0;transform:translateY(12px);pointer-events:none}',
     '#sac-muse-bubble.show{opacity:1;transform:translateY(0);pointer-events:auto}',
     '#sac-muse-bubble:hover{transform:scale(1.05);box-shadow:0 6px 16px rgba(240,112,32,.6)}',
     '#sac-muse-bubble svg{display:block}',
     // Visible voice invite: a labelled pill beside the mic button, so
-    // 'Ask C-Bus Doctor — push to talk' is readable on first load, not
+    // 'Ask C-Bus Doctor \u2014 push to talk' is readable on first load, not
     // hidden inside the closed chat window.
     '#sac-muse-label{background:#0d1e3c;border:1px solid #2a4a80;color:#f0f4ff;border-radius:999px;padding:11px 16px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4);opacity:0;transform:translateY(12px);pointer-events:none;transition:transform .35s ease,opacity .35s ease;white-space:nowrap}',
     '#sac-muse-label.show{opacity:1;transform:translateY(0);pointer-events:auto}',
@@ -81,7 +81,7 @@
     '.sac-muse-input-row input:focus{border-color:#f07020}',
     '.sac-muse-send{background:#f07020;color:#fff;border:0;border-radius:9px;padding:13px 18px;font-size:16px;font-weight:800;cursor:pointer;font-family:\'Barlow\',sans-serif}',
     // Push to talk: mic button beside the text input. Web Speech API only,
-    // nothing is recorded or uploaded — the transcript just fills the box.
+    // nothing is recorded or uploaded \u2014 the transcript just fills the box.
     '.sac-muse-mic{background:transparent;border:1px solid #2a4a80;color:#dbe7f7;border-radius:9px;padding:13px 14px;font-size:20px;cursor:pointer;line-height:1}',
     '.sac-muse-mic:hover{border-color:#f07020}',
     '.sac-muse-mic.listening{background:#f07020;border-color:#f07020;color:#fff;animation:sacMuseTyping 1s infinite}',
@@ -99,7 +99,7 @@
   container.innerHTML =
     '<div id="sac-doctor-teaser" role="dialog" aria-label="Diagnostic help">' +
       '<button class="sac-teaser-close" type="button" aria-label="Dismiss">&times;</button>' +
-      '<p>Ask C-Bus Doctor — push to talk. C-Bus or Dynalite playing up? Tap the mic and tell the Doctor what\u2019s happening — a few quick questions, then the likely cause.</p>' +
+      '<p>Ask C-Bus Doctor \u2014 push to talk. C-Bus or Dynalite playing up? Tap the mic and tell the Doctor what\u2019s happening \u2014 a few quick questions, then the likely cause.</p>' +
       '<div class="sac-teaser-btns">' +
         '<button class="sac-teaser-btn" type="button" data-system="cbus">C-Bus Doctor</button>' +
         '<button class="sac-teaser-btn alt" type="button" data-system="dynalite">Dynalite Doctor</button>' +
@@ -112,7 +112,7 @@
       '<div id="sac-muse-messages"></div>' +
     '</div>' +
     '<button id="sac-muse-label" type="button">\uD83C\uDFA4 Ask C-Bus Doctor &mdash; push to talk</button>' +
-    '<button id="sac-muse-bubble" type="button" aria-label="Ask C-Bus Doctor — push to talk"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>';
+    '<button id="sac-muse-bubble" type="button" aria-label="Ask C-Bus Doctor \u2014 push to talk"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>';
   document.body.appendChild(container);
 
   var label = document.getElementById('sac-muse-label');
@@ -141,7 +141,7 @@
   // Gentle: the button slides in 8 seconds after the page loads.
   // The chat itself never opens on its own.
   setTimeout(function () { bubble.classList.add('show'); if (label) label.classList.add('show'); }, 8000);
-  // The label pill opens the chat too — it is the visible 'push to talk' invite.
+  // The label pill opens the chat too \u2014 it is the visible 'push to talk' invite.
   if (label) label.addEventListener('click', function () { open ? closeChat() : openChat(); });
 
   // Gentle: exit intent only, once per session, and never after the
@@ -176,7 +176,7 @@
   // answer. Typing always works too. Nothing is recorded or uploaded.
   var voiceMode = false;
   var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  // Pick the best available British woman's voice at runtime — never
+  // Pick the best available British woman's voice at runtime \u2014 never
   // hardcode a voice name, as the voices on a visitor's device vary.
   // Preference: a named en-GB female voice (e.g. Google UK English
   // Female, Microsoft Sonia, Serena, Libby), then any en-GB female
@@ -286,7 +286,7 @@
     send.className = 'sac-muse-send';
     send.textContent = buttonLabel;
     // Push to talk: tap the mic, speak your fault, it fills the box.
-    // Web Speech API (Chrome/Edge/Safari) — no recording, no upload.
+    // Web Speech API (Chrome/Edge/Safari) \u2014 no recording, no upload.
     // Hidden automatically when the browser has no speech recognition.
     // Using the mic turns voice mode on, so the Doctor reads replies aloud.
     if (SpeechRec) {
@@ -294,7 +294,7 @@
       mic.type = 'button';
       mic.className = 'sac-muse-mic';
       mic.textContent = '\uD83C\uDFA4';
-      mic.setAttribute('aria-label', 'Push to talk — speak your answer');
+      mic.setAttribute('aria-label', 'Push to talk \u2014 speak your answer');
       mic.title = 'Push to talk';
       mic.onclick = function () {
         voiceMode = true;
@@ -338,22 +338,62 @@
     var a = document.createElement('a');
     a.className = 'sac-muse-call';
     a.href = 'tel:0422469739';
-    a.textContent = 'Call George — 0422 469 739';
+    a.textContent = 'Call George \u2014 0422 469 739';
     messages.appendChild(a);
     scrollDown();
   }
 
-  // Next 3 working days (Mon-Sat, skip Sundays), morning / afternoon windows.
-  // These are PREFERRED windows, not live availability — George confirms
-  // the exact time by phone. Never presented as confirmed bookings.
+  // George's known diary blocks, as of 30 Nov 2026. The static site
+  // cannot do a live Outlook lookup, so these are the real blocks to
+  // exclude. Update them when the diary changes; after the dates pass,
+  // nothing is blocked and every weekday morning/afternoon is offered.
+  // Visit hours are 9am-5pm, last booking 4pm \u2014 no 7am starts.
+  // Tue 1 Dec 2026: car repair 8:00-15:30 \u2014 covers both windows, so the
+  // whole day is skipped. Wed 2 Dec 2026: West Tradies 10:00-12:00 \u2014
+  // the morning window overlaps it, so only the afternoon is offered.
+  // Visits are Monday-Friday only \u2014 no Saturday, no Sunday, ever.
+  var DIARY_BLOCKS = {
+    '2026-12-01': ['morning', 'afternoon'],
+    '2026-12-02': ['morning']
+  };
+  function dateKey(d) {
+    var m = d.getMonth() + 1;
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (d.getDate() < 10 ? '0' + d.getDate() : d.getDate());
+  }
+  function isWeekday(d) { var g = d.getDay(); return g !== 0 && g !== 6; }
+  function slotBlocked(d, slot) {
+    var blocked = DIARY_BLOCKS[dateKey(d)] || [];
+    return blocked.indexOf(slot) !== -1;
+  }
+  function openSlots(d) {
+    var out = [];
+    if (!slotBlocked(d, 'morning')) out.push('morning');
+    if (!slotBlocked(d, 'afternoon')) out.push('afternoon');
+    return out;
+  }
+  // Next 3 working days (Monday-Friday only, skip Sat/Sun) that have at
+  // least one open slot. These are PREFERRED windows, not live
+  // availability \u2014 George confirms the exact time by phone. Never
+  // presented as confirmed bookings. A visitor can never pick a blocked
+  // time: blocked slots are simply not offered, so they are steered to
+  // the next open one.
   function nextWorkingDays(n) {
     var days = [];
     var d = new Date();
     while (days.length < n) {
       d = new Date(d.getTime() + 24 * 60 * 60 * 1000);
-      if (d.getDay() !== 0) days.push(new Date(d.getTime()));
+      if (isWeekday(d) && openSlots(d).length) days.push(new Date(d.getTime()));
     }
     return days;
+  }
+  // First weekday from tomorrow with a free morning slot.
+  function nextOpenMorning() {
+    var d = new Date();
+    for (var i = 0; i < 14; i++) {
+      d = new Date(d.getTime() + 24 * 60 * 60 * 1000);
+      if (isWeekday(d) && !slotBlocked(d, 'morning')) return new Date(d.getTime());
+    }
+    return nextWorkingDays(1)[0];
   }
   function dayLabel(d) {
     var names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -369,26 +409,26 @@
   var DIAGNOSES = {
     stuck: {
       cause: 'Most likely a relay stuck on, or the controller / programming that drives it has failed. This is one of the most common C-Bus faults we see.',
-      safe: 'Try the wall switch once. If nothing changes, leave it — don\u2019t open the switchboard. Note which lights are stuck on; that helps George a lot.'
+      safe: 'Try the wall switch once. If nothing changes, leave it \u2014 don\u2019t open the switchboard. Note which lights are stuck on; that helps George a lot.'
     },
     dead: {
       cause: 'Most likely the network power supply, a tripped breaker, or the controller has lost power. If nothing in the house responds, it\u2019s usually power, not the switches.',
-      safe: 'Check if any keypad has a light on. If there\u2019s a breaker labelled C-Bus in the switchboard and it\u2019s tripped, you can try resetting it once — if it trips again, leave it off and don\u2019t touch anything else.'
+      safe: 'Check if any keypad has a light on. If there\u2019s a breaker labelled C-Bus in the switchboard and it\u2019s tripped, you can try resetting it once \u2014 if it trips again, leave it off and don\u2019t touch anything else.'
     },
     switches: {
-      cause: 'Most likely a keypad fault or a network fault — the switches talk on the network, and when that link drops they go dead even though the lights themselves are fine.',
-      safe: 'Try a different switch in another room. If some work and some don\u2019t, tell George which ones — that narrows it down fast.'
+      cause: 'Most likely a keypad fault or a network fault \u2014 the switches talk on the network, and when that link drops they go dead even though the lights themselves are fine.',
+      safe: 'Try a different switch in another room. If some work and some don\u2019t, tell George which ones \u2014 that narrows it down fast.'
     },
     blinds: {
-      cause: 'Most likely the automation controller logic is gone — the switches send the signal, but nothing is driving the blind relays any more. That happens when a controller dies or its programming is lost.',
-      safe: 'Use the manual override on the blind if it has one. Don\u2019t reprogram anything — the fix is a replacement automation controller, and the 5500AC2 is the preferred option, with the 5500NAC2 as the alternative.'
+      cause: 'Most likely the automation controller logic is gone \u2014 the switches send the signal, but nothing is driving the blind relays any more. That happens when a controller dies or its programming is lost.',
+      safe: 'Use the manual override on the blind if it has one. Don\u2019t reprogram anything \u2014 the fix is a replacement automation controller, and the 5500AC2 is the preferred option, with the 5500NAC2 as the alternative.'
     },
     selfon: {
       cause: 'Most likely a faulty sensor, a schedule running when it shouldn\u2019t, or a relay fault. Lights turning themselves on is almost never the switch.',
       safe: 'Note the time it happens and which lights come on. That pattern tells George a lot.'
     },
     other: {
-      cause: 'Hard to say from that alone — and guessing is how these jobs go wrong. This one needs George on site with the manufacturer software to see what the network is actually doing.',
+      cause: 'Hard to say from that alone \u2014 and guessing is how these jobs go wrong. This one needs George on site with the manufacturer software to see what the network is actually doing.',
       safe: 'Don\u2019t reset or reprogram anything. Note what changed just before it started, if anything.'
     }
   };
@@ -398,23 +438,23 @@
   // Dynalite fault is usually network, programming or output hardware.
   var DYN_DIAGNOSES = {
     dyn_scenes: {
-      cause: 'Most likely the DyNet network or the controller programming — scenes live in the system programming, so when they vanish it usually means the network link to the controller is down, or the programming was lost after a power event.',
-      safe: 'Try one keypad scene button and note whether anything at all responds. Don\u2019t reprogram anything — if the scenes are gone from the programming, pressing buttons won\u2019t bring them back.'
+      cause: 'Most likely the DyNet network or the controller programming \u2014 scenes live in the system programming, so when they vanish it usually means the network link to the controller is down, or the programming was lost after a power event.',
+      safe: 'Try one keypad scene button and note whether anything at all responds. Don\u2019t reprogram anything \u2014 if the scenes are gone from the programming, pressing buttons won\u2019t bring them back.'
     },
     dyn_keypads: {
-      cause: 'Most likely a DyNet network fault — a loose or damaged DyNet cable, or one failed device pulling the whole network down. The keypads talk over DyNet, so when that link drops they go dead even though the lights themselves are fine.',
-      safe: 'Check whether the keypad has any light at all, and try a keypad in another room. If some work and some don\u2019t, tell George which ones — that narrows it down fast.'
+      cause: 'Most likely a DyNet network fault \u2014 a loose or damaged DyNet cable, or one failed device pulling the whole network down. The keypads talk over DyNet, so when that link drops they go dead even though the lights themselves are fine.',
+      safe: 'Check whether the keypad has any light at all, and try a keypad in another room. If some work and some don\u2019t, tell George which ones \u2014 that narrows it down fast.'
     },
     dyn_stuck: {
       cause: 'Most likely a relay or dimmer output stuck on, or a DyNet message fault holding the circuit on. With Dynalite this is usually the output hardware, not the keypad.',
-      safe: 'Try the keypad once. If nothing changes, leave it — don\u2019t open the switchboard. Note which lights are stuck on; that helps George a lot.'
+      safe: 'Try the keypad once. If nothing changes, leave it \u2014 don\u2019t open the switchboard. Note which lights are stuck on; that helps George a lot.'
     },
     dyn_dead: {
       cause: 'Most likely the DyNet network power supply, a tripped breaker, or the controller has lost power. If nothing in the house responds, it\u2019s usually power, not the keypads.',
-      safe: 'Check if any keypad has a light on. If there\u2019s a breaker labelled Dynalite in the switchboard and it\u2019s tripped, you can try resetting it once — if it trips again, leave it off and don\u2019t touch anything else.'
+      safe: 'Check if any keypad has a light on. If there\u2019s a breaker labelled Dynalite in the switchboard and it\u2019s tripped, you can try resetting it once \u2014 if it trips again, leave it off and don\u2019t touch anything else.'
     },
     dyn_other: {
-      cause: 'Hard to say from that alone — and guessing is how these jobs go wrong. This one needs George on site with System Builder to see what the DyNet network is actually doing.',
+      cause: 'Hard to say from that alone \u2014 and guessing is how these jobs go wrong. This one needs George on site with System Builder to see what the DyNet network is actually doing.',
       safe: 'Don\u2019t reset or reprogram anything. Note what changed just before it started, if anything.'
     }
   };
@@ -431,7 +471,7 @@
   }
   async function pickSymptom(text, next) {
     answers.symptom = text;
-    await bot('Got it \u2014 ' + text + '. Thanks for telling me, I\u2019ll keep that in mind.', 400);
+    await bot('Got it \u2014 ' + text + '. That sounds frustrating. Thanks for telling me, I\u2019ll keep that in mind.', 400);
     next();
   }
   // Name + phone capture, then run `next` (submitLead, or askWindow).
@@ -444,15 +484,15 @@
       });
     });
   }
-  // Proactive: offer the soonest slot first — tomorrow morning — before
+  // Proactive: offer the soonest slot first \u2014 tomorrow morning \u2014 before
   // asking them to pick a time. The window is preferred, never a
   // confirmed booking; George confirms the exact time by phone.
   async function offerBooking() {
-    var tomorrow = nextWorkingDays(1)[0];
-    var label = dayLabel(tomorrow) + ' morning (7-11am)';
-    await bot('Want me to book George for ' + dayLabel(tomorrow) + ' morning? That\u2019s the soonest I can offer \u2014 he confirms the exact time by phone.', 400);
+    var morningDay = nextOpenMorning();
+    var label = dayLabel(morningDay) + ' morning (9am-12pm)';
+    await bot('Want me to book George for ' + dayLabel(morningDay) + ' morning (9am\u201312pm)? That\u2019s the soonest I can offer. Visit hours are 9am\u20135pm, last booking 4pm \u2014 he confirms the exact time by phone.', 400);
     options([
-      { text: 'Yes \u2014 book George for ' + dayLabel(tomorrow) + ' morning', action: function () { answers.window = label; askNamePhone(submitLead); } },
+      { text: 'Yes \u2014 book George for ' + dayLabel(morningDay) + ' morning', action: function () { answers.window = label; askNamePhone(submitLead); } },
       { text: 'Let me pick another time', action: function () { askNamePhone(askWindow); } },
       { text: 'Not yet, just the diagnosis for now', action: function () {
         bot('No problem at all \u2014 I\u2019ve got everything here whenever you\u2019re ready. Just tap Start again, or call George on 0422 469 739.', 400).then(function () { callLink(); restartOption(); });
@@ -468,7 +508,7 @@
       setDoctor('Dynalite Doctor');
       answers.system = 'Signify Dynalite';
       await bot('Hi, I\u2019m the Dynalite Doctor \u2014 really glad you found me. Sorry your Dynalite is playing up; let\u2019s work it out together. What\u2019s it doing?');
-      await bot('Pick the closest one — I\u2019ll ask a few quick questions, then tell you the likely cause.', 400);
+      await bot('Pick the closest one. A few quick questions, then I\u2019ll tell you the likely cause.', 400);
       dynaliteSymptoms();
       return;
     }
@@ -476,15 +516,15 @@
       setDoctor('C-Bus Doctor');
       answers.system = 'Clipsal C-Bus';
       await bot('Hi, I\u2019m the C-Bus Doctor \u2014 really glad you found me. Sorry your C-Bus is playing up; let\u2019s sort it out together. What\u2019s it doing?');
-      await bot('Pick the closest one — I\u2019ll ask a few quick questions, then tell you the likely cause.', 400);
+      await bot('Pick the closest one \u2014 I\u2019ll ask a few quick questions, then tell you the likely cause.', 400);
       cbusSymptoms();
       return;
     }
     await bot('Hi, welcome \u2014 I\u2019m the C-Bus Doctor. Sorry something\u2019s playing up at your place; I\u2019m here to help, and I\u2019ll listen properly. Is it a C-Bus system or a Dynalite system?');
-    await bot('Ask C-Bus Doctor — push to talk. Tap the mic and tell me what\u2019s happening, or just type. I\u2019ll read my answers aloud in a British voice once you\u2019ve talked.', 400);
+    await bot('Ask C-Bus Doctor \u2014 push to talk. Tap the mic and tell me what\u2019s happening, or just type. I\u2019ll read my answers aloud in a British voice once you\u2019ve talked.', 400);
     if (SpeechRec) {
       options([
-        { text: '\uD83C\uDFA4 Push to talk — speak it', action: function () { voiceFirst(); } },
+        { text: '\uD83C\uDFA4 Push to talk \u2014 speak it', action: function () { voiceFirst(); } },
         { text: 'C-Bus', action: function () { setDoctor('C-Bus Doctor'); answers.system = 'Clipsal C-Bus'; cbusSymptoms(); } },
         { text: 'Dynalite', action: function () { setDoctor('Dynalite Doctor'); answers.system = 'Signify Dynalite'; dynaliteSymptoms(); } },
         { text: 'Not sure', action: function () { setDoctor('C-Bus / Dynalite Doctor'); answers.system = 'Not sure'; genericSymptoms(); } }
@@ -515,10 +555,10 @@
       else if (t.indexOf('by themselves') !== -1 || t.indexOf('turn themselves on') !== -1 || t.indexOf('on their own') !== -1) answers.symptom = 'Lights turning on by themselves';
       else if (t.indexOf('dead') !== -1 || t.indexOf('won\u2019t turn on') !== -1 || t.indexOf('wont turn on') !== -1 || t.indexOf('not working') !== -1) answers.symptom = 'Lights dead / won\u2019t turn on';
       else answers.symptom = 'Something else';
-      await bot('Thanks \u2014 I heard \u201c' + heard + '\u201d. So that\u2019s ' + answers.symptom + ' \u2014 I\u2019ll keep that in mind.', 400);
+      await bot('Thanks \u2014 I heard \u201c' + heard + '\u201d. So that\u2019s ' + answers.symptom + '. That sounds frustrating \u2014 I\u2019ll keep that in mind.', 400);
       askScope();
     }, function () {
-      bot('I didn\u2019t catch that — tap a button below, or type it instead.', 300);
+      bot('I didn\u2019t catch that \u2014 tap a button below, or type it instead.', 300);
       cbusSymptoms();
     });
   }
@@ -627,20 +667,20 @@
     var d = isDynalite() ? DYN_DIAGNOSES[diagnosisKey()] : DIAGNOSES[diagnosisKey()];
     var extra = '';
     if (answers.when === 'After a storm or power outage') {
-      extra = '\nPower events often take out the network power supply or corrupt the controller programming — that fits what you\u2019re describing.';
+      extra = '\nPower events often take out the network power supply or corrupt the controller programming \u2014 that fits what you\u2019re describing.';
     }
     if (isDynalite() && answers.dynaliteKeypads) {
       if (answers.dynaliteKeypads.indexOf('No,') === 0) {
-        extra += '\nKeypads with no light at all point to the DyNet power supply or the network cabling — that fits a network fault rather than a single keypad.';
+        extra += '\nKeypads with no light at all point to the DyNet power supply or the network cabling \u2014 that fits a network fault rather than a single keypad.';
       } else if (answers.dynaliteKeypads.indexOf('Some') === 0) {
         extra += '\nSome keypads lit and some dark usually means a break, or a failed device part-way along the DyNet run.';
       } else {
-        extra += '\nKeypads lighting up but not responding usually means the DyNet messages aren\u2019t getting through — a network fault, not a power fault.';
+        extra += '\nKeypads lighting up but not responding usually means the DyNet messages aren\u2019t getting through \u2014 a network fault, not a power fault.';
       }
     }
     await bot('Here\u2019s my best read on it \u2014 ' + recap() + ':\n\n' + d.cause + extra, 700);
     await bot('One safe thing to try: ' + d.safe, 600);
-    await bot('To know for sure, George diagnoses it on site with the manufacturer software — Toolkit for C-Bus, System Builder for Dynalite. A general electrician can\u2019t see this without it.', 500);
+    await bot('To know for sure, George needs to see it on site. He uses the manufacturer software \u2014 Toolkit for C-Bus, System Builder for Dynalite. A general electrician can\u2019t see this without it.', 500);
     track('doctor_diag_diagnosed', { symptom: answers.symptom, system: answers.system });
     await bot('Does that sound like what\u2019s happening with your ' + (answers.symptom || 'system') + (answers.suburb ? ' in ' + answers.suburb : '') + '?', 400);
     options([
@@ -655,12 +695,12 @@
   }
 
   async function askWindow() {
-    await bot('Pick a preferred time for the visit — George confirms the exact time by phone.');
+    await bot('Thanks' + (answers.name ? ', ' + answers.name : '') + ' \u2014 pick a preferred time for the visit. Visit hours are 9am\u20135pm, last booking 4pm. George confirms the exact time by phone.');
     var days = nextWorkingDays(3);
     var list = [];
     days.forEach(function (d) {
-      list.push({ text: dayLabel(d) + ' — Morning (7–11am)', action: function () { answers.window = dayLabel(d) + ' morning (7-11am)'; submitLead(); } });
-      list.push({ text: dayLabel(d) + ' — Afternoon (12–5pm)', action: function () { answers.window = dayLabel(d) + ' afternoon (12-5pm)'; submitLead(); } });
+      if (!slotBlocked(d, 'morning')) list.push({ text: dayLabel(d) + ' \u2014 Morning (9am\u201312pm)', action: function () { answers.window = dayLabel(d) + ' morning (9am-12pm)'; submitLead(); } });
+      if (!slotBlocked(d, 'afternoon')) list.push({ text: dayLabel(d) + ' \u2014 Afternoon (12\u20135pm, last booking 4pm)', action: function () { answers.window = dayLabel(d) + ' afternoon (12-5pm, last booking 4pm)'; submitLead(); } });
     });
     list.push({ text: 'As soon as possible', action: function () { answers.window = 'As soon as possible'; submitLead(); } });
     options(list);
@@ -670,7 +710,7 @@
     await bot('Sending that to George now…', 300);
     var dk = diagnosisKey();
     var transcript = [
-      currentDoctor + ' diagnostic — ' + (answers.symptom || ''),
+      currentDoctor + ' diagnostic \u2014 ' + (answers.symptom || ''),
       'System: ' + (answers.system || 'Not sure'),
       'Scope: ' + (answers.scope || ''),
       'Started: ' + (answers.when || ''),
@@ -696,10 +736,10 @@
       submissionId: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)
     };
     // FIX (Nov 2026, live 502 lead_delivery_failed): /api/leads was
-    // returning 502 for every diagnostic — its server-side delivery
+    // returning 502 for every diagnostic \u2014 its server-side delivery
     // (Resend first, then FormSubmit, 8s timeouts) died in ~10s.
     // Try the server first, then fall back to posting DIRECTLY to
-    // FormSubmit from the browser — the same endpoint the cbus site
+    // FormSubmit from the browser \u2014 the same endpoint the cbus site
     // already uses, proven to work with this mailbox. Only if BOTH
     // fail do we show the call-George fallback.
     var sent = false;
@@ -721,7 +761,7 @@
           system: data.system, urgency: data.urgency, service: data.service,
           message: data.message, sourcePage: data.sourcePage,
           submissionId: data.submissionId,
-          _subject: 'SAC lead — C-Bus / Dynalite Doctor diagnostic — ' + data.name,
+          _subject: 'SAC lead \u2014 C-Bus / Dynalite Doctor diagnostic \u2014 ' + data.name,
           _template: 'table', _captcha: 'false', _honey: ''
         };
         var fr = await fetch('https://formsubmit.co/ajax/service@sydneyautomationco.com.au', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(fsData) });
@@ -733,13 +773,13 @@
     try {
       if (!sent) throw lastErr || new Error('submission_failed');
       track('generate_lead', { lead_path: 'cbus-doctor', system: data.system });
-      await bot('Done — your details are with George, including the likely cause and your preferred time (' + (answers.window || '') + '). He\u2019ll call you back within 2 business hours to confirm the visit.', 400);
-      await bot('If it\u2019s urgent, don\u2019t wait — call him now.', 300);
+      await bot('Done \u2014 thanks' + (answers.name ? ', ' + answers.name : '') + ', your details are with George, including the likely cause and your preferred time (' + (answers.window || '') + '). He\u2019ll call you back within 2 business hours to confirm the visit.', 400);
+      await bot('If it\u2019s urgent, don\u2019t wait \u2014 call him now.', 300);
       callLink();
       restartOption();
     } catch (err) {
       track('doctor_diag_error', { error: String(err.message || err) });
-      await bot('I couldn\u2019t send that just now. Please call George on 0422 469 739, or email service@sydneyautomationco.com.au — and mention: ' + (answers.symptom || '') + ' in ' + (answers.suburb || '') + '.', 400);
+      await bot('I couldn\u2019t send that just now. Please call George on 0422 469 739, or email service@sydneyautomationco.com.au \u2014 and mention: ' + (answers.symptom || '') + ' in ' + (answers.suburb || '') + '.', 400);
       callLink();
       restartOption();
     }
@@ -750,7 +790,7 @@
   }
 
   // preset: 'cbus' | 'dynalite' | undefined. The chat never opens by
-  // itself — only from the floating button, the teaser, or a page button
+  // itself \u2014 only from the floating button, the teaser, or a page button
   // calling one of the openers below.
   function openChat(preset) {
     if (!open) {
