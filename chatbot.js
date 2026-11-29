@@ -3,7 +3,8 @@
 // chatbot. One question at a time: system -> symptom -> scope ->
 // when it started -> suburb -> likely cause + one safe thing to try ->
 // name + phone -> preferred visit window -> lead via the site's existing
-// /api/leads endpoint (path 'muse-diagnostic', unchanged — internal only).
+// /api/leads endpoint (path 'cbus-doctor' — customer-facing name is
+// "C-Bus Doctor" / "CBus/Dynalite Doctor", never "Muse").
 // No new backend. No live Outlook booking from the browser: the visitor
 // picks a PREFERRED window and George confirms the exact time by phone.
 // The lead email to service@sydneyautomationco.com.au carries the full
@@ -11,9 +12,12 @@
 // booked straight into Outlook from that email.
 // Customer-facing names are "C-Bus Doctor" and "Dynalite Doctor" only —
 // the word "Muse" never appears in anything a visitor sees.
-// Gentle by design: small floating button that slides in after 8 seconds,
-// a short teaser on exit intent only, easy close, and the chat never
-// opens by itself.
+// Voice-first, like Google Assistant: the invite is "Ask C-Bus Doctor —
+// push to talk". Tap the mic and speak — speech-to-text fills the
+// answer, and the Doctor reads its reply aloud (speechSynthesis).
+// Typing is always the fallback. Gentle by design: small floating
+// button that slides in after 8 seconds, a short teaser on exit intent
+// only, easy close, and the chat never opens by itself.
 // Dynalite branch: Dynalite-specific symptoms (scenes gone, keypads not
 // responding, DyNet network) and likely causes, same capture flow,
 // service 'Dynalite diagnostic visit'.
@@ -68,6 +72,11 @@
     '.sac-muse-input-row input{flex:1;background:#071426;color:#f0f4ff;border:1px solid #2a4a80;border-radius:9px;padding:11px 12px;font:15px \'Barlow\',sans-serif;outline:none}',
     '.sac-muse-input-row input:focus{border-color:#f07020}',
     '.sac-muse-send{background:#f07020;color:#fff;border:0;border-radius:9px;padding:11px 16px;font-weight:800;cursor:pointer;font-family:\'Barlow\',sans-serif}',
+    // Push to talk: mic button beside the text input. Web Speech API only,
+    // nothing is recorded or uploaded — the transcript just fills the box.
+    '.sac-muse-mic{background:transparent;border:1px solid #2a4a80;color:#dbe7f7;border-radius:9px;padding:11px 12px;font-size:16px;cursor:pointer;line-height:1}',
+    '.sac-muse-mic:hover{border-color:#f07020}',
+    '.sac-muse-mic.listening{background:#f07020;border-color:#f07020;color:#fff;animation:sacMuseTyping 1s infinite}',
     '.sac-muse-call{display:block;text-align:center;background:#f07020;color:#fff!important;padding:12px 16px;border-radius:9px;font-weight:800;text-decoration:none;margin-top:4px}',
     '.sac-muse-call:hover{background:#ff8533}',
     '@keyframes sacMuseFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}',
@@ -82,7 +91,7 @@
   container.innerHTML =
     '<div id="sac-doctor-teaser" role="dialog" aria-label="Diagnostic help">' +
       '<button class="sac-teaser-close" type="button" aria-label="Dismiss">&times;</button>' +
-      '<p>C-Bus or Dynalite playing up? Talk to the C-Bus Doctor or the Dynalite Doctor — a few quick questions, then the likely cause.</p>' +
+      '<p>Ask C-Bus Doctor — push to talk. C-Bus or Dynalite playing up? Tap the mic and tell the Doctor what\u2019s happening — a few quick questions, then the likely cause.</p>' +
       '<div class="sac-teaser-btns">' +
         '<button class="sac-teaser-btn" type="button" data-system="cbus">C-Bus Doctor</button>' +
         '<button class="sac-teaser-btn alt" type="button" data-system="dynalite">Dynalite Doctor</button>' +
@@ -90,11 +99,11 @@
     '</div>' +
     '<div id="sac-muse-window" role="dialog" aria-modal="false" aria-label="C-Bus Doctor diagnostic assistant">' +
       '<div id="sac-muse-header"><div><div class="sac-muse-title"><span class="sac-muse-dot"></span><span id="sac-muse-doctor-name">C-Bus Doctor</span></div>' +
-      '<div class="sac-muse-sub">Diagnostic assistant &middot; replies instantly</div></div>' +
+      '<div class="sac-muse-sub">Ask C-Bus Doctor &mdash; push to talk</div></div>' +
       '<button class="sac-muse-close" type="button" aria-label="Close chat">&times;</button></div>' +
       '<div id="sac-muse-messages"></div>' +
     '</div>' +
-    '<button id="sac-muse-bubble" type="button" aria-label="Talk to the C-Bus Doctor or Dynalite Doctor — start the diagnostic"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button>';
+    '<button id="sac-muse-bubble" type="button" aria-label="Ask C-Bus Doctor — push to talk"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>';
   document.body.appendChild(container);
 
   var win = document.getElementById('sac-muse-window');
@@ -149,6 +158,39 @@
     });
   });
 
+  // Voice-first: once the visitor has pushed to talk, the Doctor reads
+  // its replies aloud (speechSynthesis, en-AU) and listens for the next
+  // answer. Typing always works too. Nothing is recorded or uploaded.
+  var voiceMode = false;
+  var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function speak(text) {
+    if (!voiceMode || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(String(text).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, ''));
+      u.lang = 'en-AU';
+      u.rate = 1;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function listenOnce(onText, onFail) {
+    if (!SpeechRec) { if (onFail) onFail(); return; }
+    var rec;
+    try { rec = new SpeechRec(); } catch (e) { if (onFail) onFail(); return; }
+    rec.lang = 'en-AU';
+    rec.interimResults = false;
+    rec.continuous = false;
+    var done = false;
+    rec.onresult = function (ev) {
+      if (done) return; done = true;
+      var t = '';
+      for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript + ' ';
+      onText(t.trim());
+    };
+    rec.onerror = function () { if (!done) { done = true; if (onFail) onFail(); } };
+    rec.onend = function () { if (!done) { done = true; if (onFail) onFail(); } };
+    try { rec.start(); } catch (e) { if (onFail) onFail(); }
+  }
   async function bot(text, delay) {
     var typing = document.createElement('div');
     typing.className = 'sac-muse-typing';
@@ -162,6 +204,7 @@
     msg.textContent = text;
     messages.appendChild(msg);
     scrollDown();
+    speak(text);
   }
   function user(text) {
     var msg = document.createElement('div');
@@ -201,6 +244,39 @@
     send.type = 'button';
     send.className = 'sac-muse-send';
     send.textContent = buttonLabel;
+    // Push to talk: tap the mic, speak your fault, it fills the box.
+    // Web Speech API (Chrome/Edge/Safari) — no recording, no upload.
+    // Hidden automatically when the browser has no speech recognition.
+    // Using the mic turns voice mode on, so the Doctor reads replies aloud.
+    if (SpeechRec) {
+      var mic = document.createElement('button');
+      mic.type = 'button';
+      mic.className = 'sac-muse-mic';
+      mic.textContent = '\uD83C\uDFA4';
+      mic.setAttribute('aria-label', 'Push to talk — speak your answer');
+      mic.title = 'Push to talk';
+      mic.onclick = function () {
+        voiceMode = true;
+        var rec;
+        try { rec = new SpeechRec(); } catch (e) { return; }
+        rec.lang = 'en-AU';
+        rec.interimResults = true;
+        rec.continuous = false;
+        var finalText = '';
+        rec.onresult = function (ev) {
+          var interim = '';
+          for (var i = ev.resultIndex; i < ev.results.length; i++) {
+            if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript;
+            else interim += ev.results[i][0].transcript;
+          }
+          input.value = (finalText + interim).trim();
+        };
+        rec.onend = function () { mic.classList.remove('listening'); mic.textContent = '\uD83C\uDFA4'; };
+        rec.onerror = function () { mic.classList.remove('listening'); mic.textContent = '\uD83C\uDFA4'; };
+        try { rec.start(); mic.classList.add('listening'); mic.textContent = '\u25CF'; } catch (e) {}
+      };
+      row.appendChild(mic);
+    }
     var go = function () {
       var v = input.value.trim();
       if (!v) { input.focus(); return; }
@@ -323,11 +399,45 @@
       return;
     }
     await bot('Hi — is it a C-Bus system or a Dynalite system?');
+    await bot('Ask C-Bus Doctor — push to talk. Tap the mic and tell me what\u2019s happening, or just type. I\u2019ll read my answers aloud once you\u2019ve talked.', 400);
+    if (SpeechRec) {
+      options([
+        { text: '\uD83C\uDFA4 Push to talk — speak it', action: function () { voiceFirst(); } },
+        { text: 'C-Bus', action: function () { setDoctor('C-Bus Doctor'); answers.system = 'Clipsal C-Bus'; cbusSymptoms(); } },
+        { text: 'Dynalite', action: function () { setDoctor('Dynalite Doctor'); answers.system = 'Signify Dynalite'; dynaliteSymptoms(); } },
+        { text: 'Not sure', action: function () { setDoctor('Diagnostic Assistant'); answers.system = 'Not sure'; genericSymptoms(); } }
+      ]);
+      return;
+    }
     options([
       { text: 'C-Bus', action: function () { setDoctor('C-Bus Doctor'); answers.system = 'Clipsal C-Bus'; cbusSymptoms(); } },
       { text: 'Dynalite', action: function () { setDoctor('Dynalite Doctor'); answers.system = 'Signify Dynalite'; dynaliteSymptoms(); } },
       { text: 'Not sure', action: function () { setDoctor('Diagnostic Assistant'); answers.system = 'Not sure'; genericSymptoms(); } }
     ]);
+  }
+
+  // Voice-first entry: tap mic, speak the fault, the Doctor hears it,
+  // routes it by keyword, and keeps talking. Typing is the fallback.
+  async function voiceFirst() {
+    voiceMode = true;
+    await bot('Listening — tell me what\u2019s happening with your lights, switches or blinds.', 300);
+    listenOnce(function (heard) {
+      user(heard);
+      var t = heard.toLowerCase();
+      if (t.indexOf('dynalite') !== -1) { setDoctor('Dynalite Doctor'); answers.system = 'Signify Dynalite'; dynaliteSymptoms(); return; }
+      setDoctor('C-Bus Doctor');
+      answers.system = 'Clipsal C-Bus';
+      if (t.indexOf('stuck on') !== -1 || t.indexOf('stuck') !== -1) answers.symptom = 'Lights stuck on';
+      else if (t.indexOf('blind') !== -1) answers.symptom = 'Blinds not working';
+      else if (t.indexOf('switch') !== -1) answers.symptom = 'Switches not working';
+      else if (t.indexOf('by themselves') !== -1 || t.indexOf('turn themselves on') !== -1 || t.indexOf('on their own') !== -1) answers.symptom = 'Lights turning on by themselves';
+      else if (t.indexOf('dead') !== -1 || t.indexOf('won\u2019t turn on') !== -1 || t.indexOf('wont turn on') !== -1 || t.indexOf('not working') !== -1) answers.symptom = 'Lights dead / won\u2019t turn on';
+      else answers.symptom = 'Something else';
+      askScope();
+    }, function () {
+      bot('I didn\u2019t catch that — tap a button below, or type it instead.', 300);
+      cbusSymptoms();
+    });
   }
 
   function cbusSymptoms() {
@@ -486,7 +596,7 @@
     ].join('\n');
     var urgent = (dk === 'stuck' || dk === 'dead' || dk === 'dyn_stuck' || dk === 'dyn_dead');
     var data = {
-      path: 'muse-diagnostic',
+      path: 'cbus-doctor',
       name: answers.name || '',
       phone: answers.phone || '',
       email: '',
@@ -499,11 +609,44 @@
       sourcePage: location.href,
       submissionId: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)
     };
+    // FIX (Nov 2026, live 502 lead_delivery_failed): /api/leads was
+    // returning 502 for every diagnostic — its server-side delivery
+    // (Resend first, then FormSubmit, 8s timeouts) died in ~10s.
+    // Try the server first, then fall back to posting DIRECTLY to
+    // FormSubmit from the browser — the same endpoint the cbus site
+    // already uses, proven to work with this mailbox. Only if BOTH
+    // fail do we show the call-George fallback.
+    var sent = false;
+    var lastErr = null;
     try {
-      var r = await fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
+      var r = await fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: ctrl ? ctrl.signal : undefined });
+      if (timer) clearTimeout(timer);
       var p = await r.json().catch(function () { return {}; });
-      if (!r.ok || !p.ok || !p.id || p.provider === 'fallback') throw new Error(p.error || 'submission_failed');
-      track('generate_lead', { lead_path: 'muse-diagnostic', system: data.system });
+      if (r.ok && p.ok && p.id && p.provider !== 'fallback') sent = true;
+      else lastErr = new Error(p.error || 'submission_failed');
+    } catch (err) { lastErr = err; }
+    if (!sent) {
+      try {
+        var fsData = {
+          name: data.name, phone: data.phone, email: data.email,
+          location: data.location, path: 'C-Bus / Dynalite Doctor diagnostic',
+          system: data.system, urgency: data.urgency, service: data.service,
+          message: data.message, sourcePage: data.sourcePage,
+          submissionId: data.submissionId,
+          _subject: 'SAC lead — C-Bus / Dynalite Doctor diagnostic — ' + data.name,
+          _template: 'table', _captcha: 'false', _honey: ''
+        };
+        var fr = await fetch('https://formsubmit.co/ajax/service@sydneyautomationco.com.au', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(fsData) });
+        var fp = await fr.json().catch(function () { return {}; });
+        if (fr.ok && String(fp.success) === 'true') sent = true;
+        else lastErr = new Error(fp.message || 'formsubmit_failed');
+      } catch (err) { lastErr = err; }
+    }
+    try {
+      if (!sent) throw lastErr || new Error('submission_failed');
+      track('generate_lead', { lead_path: 'cbus-doctor', system: data.system });
       await bot('Done — your details are with George, including the likely cause and your preferred time (' + (answers.window || '') + '). He\u2019ll call you back within 2 business hours to confirm the visit.', 400);
       await bot('If it\u2019s urgent, don\u2019t wait — call him now.', 300);
       callLink();

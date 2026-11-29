@@ -7,7 +7,10 @@ const PATH_LABELS = {
   facilities: 'Car-park, strata or facilities lighting',
   smart_home: 'Premium Smart Home Package',
   booking: 'Website service booking',
-  'muse-diagnostic': 'Muse diagnostic — C-Bus / Dynalite fault',
+  // Customer-facing name is "C-Bus Doctor" / "CBus/Dynalite Doctor" — never "Muse".
+  'cbus-doctor': 'C-Bus / Dynalite Doctor diagnostic',
+  // Kept so older cached Doctor chat JS (path 'muse-diagnostic') still works.
+  'muse-diagnostic': 'C-Bus / Dynalite Doctor diagnostic',
   'homepage-inline': 'Homepage inline quote request',
   contact: 'Contact page enquiry',
   quote: 'Website quote request',
@@ -90,9 +93,14 @@ module.exports = async function handler(req, res) {
     `Received: ${new Date().toISOString()}`,
   ].join('\n');
 
+  // FIX (Nov 2026, live 502 lead_delivery_failed): the old 8s per-attempt
+  // timeout was too short — a live /api/leads test took 10.4s and both
+  // delivery attempts died. FormSubmit answers in ~4-5s from a browser
+  // but slower from Vercel, and Resend was tried first and burned the
+  // budget. 15s per attempt, FormSubmit first (no API key needed).
   const timeout = () => {
     try {
-      return AbortSignal.timeout(8000);
+      return AbortSignal.timeout(15000);
     } catch (error) {
       return undefined;
     }
@@ -120,30 +128,14 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  if (apiKey && from) {
-    try {
-      const response = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from, to: [to], reply_to: email || undefined, subject, text }),
-        signal: timeout(),
-      });
-      const result = await response.json().catch(() => ({}));
-      if (response.ok) {
-        return json(res, 200, { ok: true, id: result.id || 'accepted', provider: jobDelivered ? 'job-system+resend' : 'resend' });
-      }
-      console.error('Resend lead delivery failed', response.status);
-    } catch (err) {
-      console.error('Resend lead delivery exception', err.message || err);
-    }
-  }
-
+  // FormSubmit first: it is the channel that is proven to work for this
+  // mailbox (the cbus site posts to it directly from the browser).
   try {
     const origin = req.headers.origin || 'https://sydneyautomationco.com.au';
     const referer = req.headers.referer || `${origin.replace(/\/$/, '')}/`;
     const formSubmit = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(to)}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json', Origin: origin, Referer: referer },
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', Origin: origin, Referer: referer, 'User-Agent': 'Sydney-Automation-Co-Leads/1.0' },
       body: JSON.stringify({
         name,
         phone,
@@ -172,6 +164,24 @@ module.exports = async function handler(req, res) {
     console.error('FormSubmit lead delivery failed', formSubmit.status, formResult.message || '');
   } catch (err) {
     console.error('FormSubmit lead delivery exception', err.message || err);
+  }
+
+  if (apiKey && from) {
+    try {
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from, to: [to], reply_to: email || undefined, subject, text }),
+        signal: timeout(),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (response.ok) {
+        return json(res, 200, { ok: true, id: result.id || 'accepted', provider: jobDelivered ? 'job-system+resend' : 'resend' });
+      }
+      console.error('Resend lead delivery failed', response.status);
+    } catch (err) {
+      console.error('Resend lead delivery exception', err.message || err);
+    }
   }
 
   if (jobDelivered) {
