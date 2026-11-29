@@ -513,12 +513,24 @@
     ]);
   }
 
+  // Sutherland Shire pick list: George's home patch first, so Shire
+  // visitors tap their suburb instead of typing it. Same flow for
+  // C-Bus Doctor and Dynalite Doctor — askSuburb is shared.
+  // 'Another suburb' falls back to the free-text box for anywhere else.
+  var SHIRE_SUBURBS = ['Menai', 'Sutherland', 'Cronulla', 'Miranda', 'Caringbah', 'Gymea', 'Engadine', 'Kirrawee', 'Jannali', 'Como', 'Oyster Bay', 'Illawong', 'Bangor', 'Alfords Point', 'Barden Ridge'];
+
   async function askSuburb() {
-    await bot('Which suburb are you in?');
-    freeText('e.g. Menai, Bondi, Mosman', 'Next', function (v) {
-      answers.suburb = v;
-      giveDiagnosis();
+    await bot('Which suburb are you in? Tap yours below — or pick \u201cAnother suburb\u201d to type it.');
+    var list = SHIRE_SUBURBS.map(function (s) {
+      return { text: s, action: function () { answers.suburb = s; giveDiagnosis(); } };
     });
+    list.push({ text: 'Another suburb', action: function () {
+      freeText('e.g. Bondi, Mosman', 'Next', function (v) {
+        answers.suburb = v;
+        giveDiagnosis();
+      });
+    } });
+    options(list);
   }
 
   function isDynalite() { return answers.system === 'Signify Dynalite'; }
