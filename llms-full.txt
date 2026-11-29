@@ -38,7 +38,7 @@ High-end AV integrators frequently refuse to repair legacy C-Bus or Dynalite ins
   - Relays: L5512RVF (12-channel 10A leading-edge/voltage-free), 5508RVF, 5504RVF (4-channel 20A inductive).
   - Dimmers: 5508D1A (8-channel 1A leading edge), 5504D2A (4-channel universal 2.5A), 5504TD (trailing edge for LED loads).
   - Power Supplies: 5500PS (standalone 350mA 30V DC DIN rail unit).
-  - Automation Controllers: 5500NAC2 (SpaceLogic Network Automation Controller), 5500SHAC (SpaceLogic Smart Home Automation Controller), 5500CN2 (Ethernet Network Interface), 5500PC (RS232 PC interface).
+  - Automation Controllers: 5500AC2 (SpaceLogic Application Controller, our preferred option), 5500NAC2 (SpaceLogic Network Automation Controller), 5500CN2 (Ethernet Network Interface), 5500PC (RS232 PC interface).
   - Keypads & Switches: Saturn (Glass/Stainless), Neo, eDLT (electronic Dynamic Label Technology with OLED screen), DLT, 30-Series classic wall plates.
 
 ### 2.2 Signify Philips Dynalite
@@ -83,7 +83,7 @@ High-end AV integrators frequently refuse to repair legacy C-Bus or Dynalite ins
 ## 4. Upgrading Legacy Systems to Modern Smart Control
 
 Sydney Automation Co. specializes in modernization without destructive construction:
-1. **Adding Apple HomeKit, Google Home & Amazon Alexa:** By installing a Clipsal SpaceLogic 5500SHAC or 5500NAC2 gateway, homeowners can control their existing 20-year-old C-Bus lighting from their iPhone control centre, Siri voice commands, and Apple Watch.
+1. **Adding Apple HomeKit, Google Home & Amazon Alexa:** By installing a Clipsal SpaceLogic 5500AC2 (our preferred option) or 5500NAC2 gateway, homeowners can control their existing 20-year-old C-Bus lighting from their iPhone control centre, Siri voice commands, and Apple Watch.
 2. **Replacing Obsolete B&W C-Touch Touchscreens:** Older 5000CT / 5000CT2 black-and-white touchscreens suffer from failed CCFL backlights and dead touch digitizers. SAC retrofits modern iPad wall docks or SpaceLogic touch displays without altering the wall cutouts.
 3. **Database Recovery (Lost Project Files):** When previous installers have gone out of business or refused to hand over programming files, George uses low-level EEPROM extraction tools to reverse-engineer and rebuild 100% of the project database from live network modules.
 
