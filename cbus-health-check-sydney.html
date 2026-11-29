@@ -179,6 +179,26 @@
     </div>
   </section>
 
+  <!-- Buying a home? + Talk to the Doctors (added 30 Nov 2026, P1) -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header" style="text-align:center;margin-bottom:32px;">
+        <div class="tag">BUYING A HOME WITH C-BUS?</div>
+        <h2>Know what you&rsquo;re buying into — before you exchange</h2>
+        <p class="dim" style="max-width:640px;margin:16px auto 0;font-size:16px;line-height:1.8;">A building and pest inspection does not test the automation. Our pre-purchase Health Check gives buyers, buyers&rsquo; agents and conveyancers a written report, a full network backup and the recovered project file — to use in price and condition negotiations. It starts with a free 4-point DIY checklist you can do at the open home.</p>
+      </div>
+      <div class="btns" style="justify-content:center;">
+        <a class="btn btn-primary" href="/cbus-health-check-buying-a-home-sydney">Pre-Purchase Health Check &rarr;</a>
+      </div>
+      <p class="dim" style="text-align:center;font-size:15px;line-height:1.8;margin-top:36px;">Not sure what&rsquo;s wrong with the system you already have? Talk to the C-Bus Doctor or the Dynalite Doctor — a few quick questions, then the likely cause.</p>
+      <div class="btns" style="justify-content:center;">
+        <button type="button" class="btn btn-primary" onclick="window.__sacDoctorOpen &amp;&amp; window.__sacDoctorOpen('cbus')">Talk to the C-Bus Doctor</button>
+        <button type="button" class="btn btn-outline" onclick="window.__sacDoctorOpen &amp;&amp; window.__sacDoctorOpen('dynalite')">Talk to the Dynalite Doctor</button>
+      </div>
+      <p class="dim" style="text-align:center;font-size:14px;line-height:1.7;margin-top:20px;">C-Bus Doctor — Diagnostic assistant, replies instantly. Dynalite Doctor — the same, for Dynalite systems.</p>
+    </div>
+  </section>
+
   <!-- FAQ Section -->
   <section class="section">
     <div class="container">
@@ -274,5 +294,6 @@ const floatCta=document.querySelector('.sac-float-cta');
 if(floatCta){window.addEventListener('scroll',()=>{floatCta.style.display=window.scrollY>300?'flex':'none';});}
 </script>
 <script defer src="/lead-capture.js"></script>
+<script defer src="/chatbot.js"></script>
 </body>
 </html>

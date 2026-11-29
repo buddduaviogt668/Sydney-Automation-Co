@@ -1,14 +1,22 @@
-// Muse Diagnostic Assistant — Sydney Automation Co.
-// Replaces the old static SAC diagnostic chatbot.
-// Conversational, one question at a time: symptom -> system -> scope ->
+// C-Bus Doctor & Dynalite Doctor — Sydney Automation Co.
+// Conversational diagnostic chat. Replaces the old static SAC diagnostic
+// chatbot. One question at a time: system -> symptom -> scope ->
 // when it started -> suburb -> likely cause + one safe thing to try ->
 // name + phone -> preferred visit window -> lead via the site's existing
-// /api/leads endpoint (path 'muse-diagnostic', added to api/leads.js).
+// /api/leads endpoint (path 'muse-diagnostic', unchanged — internal only).
 // No new backend. No live Outlook booking from the browser: the visitor
 // picks a PREFERRED window and George confirms the exact time by phone.
 // The lead email to service@sydneyautomationco.com.au carries the full
 // diagnostic transcript and the preferred window, so the job can be
 // booked straight into Outlook from that email.
+// Customer-facing names are "C-Bus Doctor" and "Dynalite Doctor" only —
+// the word "Muse" never appears in anything a visitor sees.
+// Gentle by design: small floating button that slides in after 8 seconds,
+// a short teaser on exit intent only, easy close, and the chat never
+// opens by itself.
+// Dynalite branch: Dynalite-specific symptoms (scenes gone, keypads not
+// responding, DyNet network) and likely causes, same capture flow,
+// service 'Dynalite diagnostic visit'.
 // No pricing, no licence claim, no banned phrases, no unlaunched app,
 // no discontinued controller recommended.
 // Controller mentioned only where relevant: 5500AC2 is the preferred
@@ -20,12 +28,23 @@
 
   var style = document.createElement('style');
   style.textContent = [
-    '#sac-muse-widget{position:fixed;bottom:24px;right:24px;z-index:9999;font-family:\'Barlow\',sans-serif;display:flex;flex-direction:column;align-items:flex-end;gap:12px}',
-    '#sac-muse-bubble{width:60px;height:60px;background:#f07020;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(240,112,32,.4);cursor:pointer;border:0;transition:transform .2s,box-shadow .2s;position:relative}',
+    '#sac-muse-widget{position:fixed;bottom:20px;right:20px;z-index:9999;font-family:\'Barlow\',sans-serif;display:flex;flex-direction:column;align-items:flex-end;gap:12px}',
+    // Small floating button, hidden until it slides in after 8 seconds.
+    // No badge, no bounce — it waits quietly until the visitor wants it.
+    '#sac-muse-bubble{width:52px;height:52px;background:#f07020;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(240,112,32,.4);cursor:pointer;border:0;transition:transform .35s ease,box-shadow .2s,opacity .35s ease;position:relative;opacity:0;transform:translateY(12px);pointer-events:none}',
+    '#sac-muse-bubble.show{opacity:1;transform:translateY(0);pointer-events:auto}',
     '#sac-muse-bubble:hover{transform:scale(1.05);box-shadow:0 6px 16px rgba(240,112,32,.6)}',
-    '#sac-muse-bubble span{color:#fff;font-weight:900;font-size:22px;font-family:\'Barlow Condensed\',sans-serif}',
-    '#sac-muse-badge{position:absolute;top:-4px;right:-4px;background:#2ecc71;color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:2px 7px;border:2px solid #0e1f3d;animation:sacMuseBounce 2s infinite}',
-    '@keyframes sacMuseBounce{0%,20%,50%,80%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}60%{transform:translateY(-3px)}}',
+    '#sac-muse-bubble svg{display:block}',
+    // Exit-intent teaser only: short, dismissible, shown once per session.
+    '#sac-doctor-teaser{width:300px;max-width:calc(100vw - 32px);background:#0d1e3c;border:1px solid #2a4a80;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.45);padding:14px 16px;color:#f0f4ff;font-size:13px;line-height:1.55;display:none;position:relative}',
+    '#sac-doctor-teaser.show{display:block}',
+    '#sac-doctor-teaser p{margin:0;padding-right:18px}',
+    '#sac-doctor-teaser .sac-teaser-close{position:absolute;top:6px;right:10px;color:#a8c0e0;cursor:pointer;font-size:20px;line-height:1;background:none;border:0;padding:0}',
+    '#sac-doctor-teaser .sac-teaser-close:hover{color:#f07020}',
+    '#sac-doctor-teaser .sac-teaser-btns{display:flex;gap:8px;margin-top:11px}',
+    '#sac-doctor-teaser .sac-teaser-btn{flex:1;background:#f07020;color:#fff;border:0;border-radius:8px;padding:9px 6px;font-weight:700;font-size:13px;cursor:pointer;font-family:\'Barlow\',sans-serif}',
+    '#sac-doctor-teaser .sac-teaser-btn.alt{background:transparent;border:1px solid #f07020;color:#fff}',
+    '#sac-doctor-teaser .sac-teaser-btn:hover{filter:brightness(1.1)}',
     '#sac-muse-window{width:370px;max-width:calc(100vw - 32px);height:540px;max-height:calc(100vh - 110px);background:#0d1e3c;border:1px solid #2a4a80;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;transform:translateY(20px);opacity:0;transition:all .3s cubic-bezier(.175,.885,.32,1.275);visibility:hidden;overflow:hidden}',
     '#sac-muse-window.open{transform:translateY(0);opacity:1;visibility:visible}',
     '#sac-muse-header{background:linear-gradient(135deg,#1e3a66 0%,#0d1e3c 100%);padding:14px 18px;border-bottom:1px solid #2a4a80;display:flex;align-items:center;justify-content:space-between}',
@@ -61,27 +80,74 @@
   var container = document.createElement('div');
   container.id = 'sac-muse-widget';
   container.innerHTML =
-    '<div id="sac-muse-window" role="dialog" aria-modal="false" aria-label="Muse diagnostic assistant">' +
-      '<div id="sac-muse-header"><div><div class="sac-muse-title"><span class="sac-muse-dot"></span>Muse</div>' +
+    '<div id="sac-doctor-teaser" role="dialog" aria-label="Diagnostic help">' +
+      '<button class="sac-teaser-close" type="button" aria-label="Dismiss">&times;</button>' +
+      '<p>C-Bus or Dynalite playing up? Talk to the C-Bus Doctor or the Dynalite Doctor — a few quick questions, then the likely cause.</p>' +
+      '<div class="sac-teaser-btns">' +
+        '<button class="sac-teaser-btn" type="button" data-system="cbus">C-Bus Doctor</button>' +
+        '<button class="sac-teaser-btn alt" type="button" data-system="dynalite">Dynalite Doctor</button>' +
+      '</div>' +
+    '</div>' +
+    '<div id="sac-muse-window" role="dialog" aria-modal="false" aria-label="C-Bus Doctor diagnostic assistant">' +
+      '<div id="sac-muse-header"><div><div class="sac-muse-title"><span class="sac-muse-dot"></span><span id="sac-muse-doctor-name">C-Bus Doctor</span></div>' +
       '<div class="sac-muse-sub">Diagnostic assistant &middot; replies instantly</div></div>' +
       '<button class="sac-muse-close" type="button" aria-label="Close chat">&times;</button></div>' +
       '<div id="sac-muse-messages"></div>' +
     '</div>' +
-    '<button id="sac-muse-bubble" type="button" aria-label="Talk to Muse — start the diagnostic"><span>M</span><span id="sac-muse-badge">1</span></button>';
+    '<button id="sac-muse-bubble" type="button" aria-label="Talk to the C-Bus Doctor or Dynalite Doctor — start the diagnostic"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></button>';
   document.body.appendChild(container);
 
   var win = document.getElementById('sac-muse-window');
   var bubble = document.getElementById('sac-muse-bubble');
-  var badge = document.getElementById('sac-muse-badge');
+  var teaser = document.getElementById('sac-doctor-teaser');
+  var doctorNameEl = document.getElementById('sac-muse-doctor-name');
   var closeBtn = container.querySelector('.sac-muse-close');
+  var teaserCloseBtn = container.querySelector('.sac-teaser-close');
   var messages = document.getElementById('sac-muse-messages');
   var open = false;
   var started = false;
   var answers = {};
+  var currentDoctor = 'C-Bus Doctor';
 
   function track(name, params) { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); }
   function scrollDown() { messages.scrollTop = messages.scrollHeight; }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function setDoctor(name) {
+    currentDoctor = name;
+    if (doctorNameEl) doctorNameEl.textContent = name;
+    win.setAttribute('aria-label', name + ' diagnostic assistant');
+  }
+
+  // Gentle: the button slides in 8 seconds after the page loads.
+  // The chat itself never opens on its own.
+  setTimeout(function () { bubble.classList.add('show'); }, 8000);
+
+  // Gentle: exit intent only, once per session, and never after the
+  // visitor has already opened the chat. Easy close on the teaser.
+  var teaserShown = false;
+  var teaserDismissed = false;
+  try { teaserDismissed = window.sessionStorage && sessionStorage.getItem('sacDoctorTeaserClosed') === '1'; } catch (e) {}
+  function hideTeaser() { if (teaser) teaser.classList.remove('show'); }
+  function showTeaser() {
+    if (open || started || teaserShown || teaserDismissed || !teaser) return;
+    teaserShown = true;
+    teaser.classList.add('show');
+    track('doctor_teaser_shown', { page_location: location.pathname });
+  }
+  document.addEventListener('mouseout', function (e) {
+    if (!e.relatedTarget && e.clientY <= 0) showTeaser();
+  });
+  if (teaserCloseBtn) teaserCloseBtn.addEventListener('click', function () {
+    hideTeaser();
+    try { if (window.sessionStorage) sessionStorage.setItem('sacDoctorTeaserClosed', '1'); } catch (e) {}
+  });
+  Array.prototype.forEach.call(teaser.querySelectorAll('.sac-teaser-btn'), function (btn) {
+    btn.addEventListener('click', function () {
+      hideTeaser();
+      openChat(btn.getAttribute('data-system'));
+    });
+  });
 
   async function bot(text, delay) {
     var typing = document.createElement('div');
@@ -210,27 +276,111 @@
     }
   };
 
-  async function startConversation() {
+  // Dynalite-specific likely causes. Scenes live in the system
+  // programming and the keypads talk over the DyNet network, so a
+  // Dynalite fault is usually network, programming or output hardware.
+  var DYN_DIAGNOSES = {
+    dyn_scenes: {
+      cause: 'Most likely the DyNet network or the controller programming — scenes live in the system programming, so when they vanish it usually means the network link to the controller is down, or the programming was lost after a power event.',
+      safe: 'Try one keypad scene button and note whether anything at all responds. Don\u2019t reprogram anything — if the scenes are gone from the programming, pressing buttons won\u2019t bring them back.'
+    },
+    dyn_keypads: {
+      cause: 'Most likely a DyNet network fault — a loose or damaged DyNet cable, or one failed device pulling the whole network down. The keypads talk over DyNet, so when that link drops they go dead even though the lights themselves are fine.',
+      safe: 'Check whether the keypad has any light at all, and try a keypad in another room. If some work and some don\u2019t, tell George which ones — that narrows it down fast.'
+    },
+    dyn_stuck: {
+      cause: 'Most likely a relay or dimmer output stuck on, or a DyNet message fault holding the circuit on. With Dynalite this is usually the output hardware, not the keypad.',
+      safe: 'Try the keypad once. If nothing changes, leave it — don\u2019t open the switchboard. Note which lights are stuck on; that helps George a lot.'
+    },
+    dyn_dead: {
+      cause: 'Most likely the DyNet network power supply, a tripped breaker, or the controller has lost power. If nothing in the house responds, it\u2019s usually power, not the keypads.',
+      safe: 'Check if any keypad has a light on. If there\u2019s a breaker labelled Dynalite in the switchboard and it\u2019s tripped, you can try resetting it once — if it trips again, leave it off and don\u2019t touch anything else.'
+    },
+    dyn_other: {
+      cause: 'Hard to say from that alone — and guessing is how these jobs go wrong. This one needs George on site with System Builder to see what the DyNet network is actually doing.',
+      safe: 'Don\u2019t reset or reprogram anything. Note what changed just before it started, if anything.'
+    }
+  };
+
+  // Entry point. preset is 'cbus', 'dynalite', or undefined (visitor picks).
+  async function startConversation(preset) {
     answers = {};
-    await bot('Hi, I\u2019m Muse. What\u2019s your C-Bus or Dynalite doing?');
-    await bot('Pick the closest one — I\u2019ll ask a few quick questions, then tell you the likely cause.', 400);
-    track('muse_diag_started', { page_location: location.pathname });
+    track('doctor_diag_started', { page_location: location.pathname, preset: preset || 'pick' });
+    if (preset === 'dynalite') {
+      setDoctor('Dynalite Doctor');
+      answers.system = 'Signify Dynalite';
+      await bot('Hi, I\u2019m the Dynalite Doctor. What\u2019s your Dynalite doing?');
+      await bot('Pick the closest one — I\u2019ll ask a few quick questions, then tell you the likely cause.', 400);
+      dynaliteSymptoms();
+      return;
+    }
+    if (preset === 'cbus') {
+      setDoctor('C-Bus Doctor');
+      answers.system = 'Clipsal C-Bus';
+      await bot('Hi, I\u2019m the C-Bus Doctor. What\u2019s your C-Bus doing?');
+      await bot('Pick the closest one — I\u2019ll ask a few quick questions, then tell you the likely cause.', 400);
+      cbusSymptoms();
+      return;
+    }
+    await bot('Hi — is it a C-Bus system or a Dynalite system?');
     options([
-      { text: 'Lights stuck on', action: function () { answers.symptom = 'Lights stuck on'; askSystem(); } },
-      { text: 'Lights dead / won\u2019t turn on', action: function () { answers.symptom = 'Lights dead / won\u2019t turn on'; askSystem(); } },
-      { text: 'Switches not working', action: function () { answers.symptom = 'Switches not working'; askSystem(); } },
-      { text: 'Blinds not working', action: function () { answers.symptom = 'Blinds not working'; askSystem(); } },
-      { text: 'Lights turning on by themselves', action: function () { answers.symptom = 'Lights turning on by themselves'; askSystem(); } },
-      { text: 'Something else', action: function () { answers.symptom = 'Something else'; askSystem(); } }
+      { text: 'C-Bus', action: function () { setDoctor('C-Bus Doctor'); answers.system = 'Clipsal C-Bus'; cbusSymptoms(); } },
+      { text: 'Dynalite', action: function () { setDoctor('Dynalite Doctor'); answers.system = 'Signify Dynalite'; dynaliteSymptoms(); } },
+      { text: 'Not sure', action: function () { setDoctor('Diagnostic Assistant'); answers.system = 'Not sure'; genericSymptoms(); } }
     ]);
   }
 
-  async function askSystem() {
-    await bot('Which system is it?');
+  function cbusSymptoms() {
     options([
-      { text: 'C-Bus', action: function () { answers.system = 'Clipsal C-Bus'; askScope(); } },
-      { text: 'Dynalite', action: function () { answers.system = 'Signify Dynalite'; askScope(); } },
-      { text: 'Not sure', action: function () { answers.system = 'Not sure'; askScope(); } }
+      { text: 'Lights stuck on', action: function () { answers.symptom = 'Lights stuck on'; askScope(); } },
+      { text: 'Lights dead / won\u2019t turn on', action: function () { answers.symptom = 'Lights dead / won\u2019t turn on'; askScope(); } },
+      { text: 'Switches not working', action: function () { answers.symptom = 'Switches not working'; askScope(); } },
+      { text: 'Blinds not working', action: function () { answers.symptom = 'Blinds not working'; askScope(); } },
+      { text: 'Lights turning on by themselves', action: function () { answers.symptom = 'Lights turning on by themselves'; askScope(); } },
+      { text: 'Something else', action: function () { answers.symptom = 'Something else'; askScope(); } }
+    ]);
+  }
+
+  function dynaliteSymptoms() {
+    options([
+      { text: 'Scenes gone', action: function () { answers.symptom = 'Scenes gone'; askDynaliteDetail(); } },
+      { text: 'Keypads not responding', action: function () { answers.symptom = 'Keypads not responding'; askDynaliteDetail(); } },
+      { text: 'Lights stuck on', action: function () { answers.symptom = 'Lights stuck on'; askDynaliteDetail(); } },
+      { text: 'System dead / nothing responds', action: function () { answers.symptom = 'System dead / nothing responds'; askDynaliteDetail(); } },
+      { text: 'Something else', action: function () { answers.symptom = 'Something else'; askDynaliteDetail(); } }
+    ]);
+  }
+
+  // Visitor picked "Not sure" first: same C-Bus symptom list, then ask
+  // which system it is before continuing.
+  function genericSymptoms() {
+    options([
+      { text: 'Lights stuck on', action: function () { answers.symptom = 'Lights stuck on'; askSystemAfterSymptom(); } },
+      { text: 'Lights dead / won\u2019t turn on', action: function () { answers.symptom = 'Lights dead / won\u2019t turn on'; askSystemAfterSymptom(); } },
+      { text: 'Switches not working', action: function () { answers.symptom = 'Switches not working'; askSystemAfterSymptom(); } },
+      { text: 'Blinds not working', action: function () { answers.symptom = 'Blinds not working'; askSystemAfterSymptom(); } },
+      { text: 'Lights turning on by themselves', action: function () { answers.symptom = 'Lights turning on by themselves'; askSystemAfterSymptom(); } },
+      { text: 'Something else', action: function () { answers.symptom = 'Something else'; askSystemAfterSymptom(); } }
+    ]);
+  }
+
+  async function askSystemAfterSymptom() {
+    await bot('And do you know which system it is?');
+    options([
+      { text: 'C-Bus', action: function () { setDoctor('C-Bus Doctor'); answers.system = 'Clipsal C-Bus'; askScope(); } },
+      { text: 'Dynalite', action: function () { setDoctor('Dynalite Doctor'); answers.system = 'Signify Dynalite'; askDynaliteDetail(); } },
+      { text: 'Still not sure', action: function () { answers.system = 'Not sure'; askScope(); } }
+    ]);
+  }
+
+  // Dynalite-only question: whether the keypads light up tells George
+  // whether it is DyNet power or DyNet messages not getting through.
+  async function askDynaliteDetail() {
+    await bot('Do the keypads light up at all?');
+    options([
+      { text: 'Yes, keypads light up', action: function () { answers.dynaliteKeypads = 'Yes, keypads light up'; askScope(); } },
+      { text: 'No, keypads are dark', action: function () { answers.dynaliteKeypads = 'No, keypads are dark'; askScope(); } },
+      { text: 'Some do, some don\u2019t', action: function () { answers.dynaliteKeypads = 'Some do, some don\u2019t'; askScope(); } }
     ]);
   }
 
@@ -261,8 +411,17 @@
     });
   }
 
+  function isDynalite() { return answers.system === 'Signify Dynalite'; }
+
   function diagnosisKey() {
     var s = answers.symptom || '';
+    if (isDynalite()) {
+      if (s.indexOf('Scenes') === 0) return 'dyn_scenes';
+      if (s.indexOf('Keypads') === 0) return 'dyn_keypads';
+      if (s.indexOf('stuck') !== -1) return 'dyn_stuck';
+      if (s.indexOf('dead') !== -1) return 'dyn_dead';
+      return 'dyn_other';
+    }
     if (s.indexOf('stuck') === 0) return 'stuck';
     if (s.indexOf('dead') !== -1) return 'dead';
     if (s.indexOf('Switches') === 0) return 'switches';
@@ -272,15 +431,24 @@
   }
 
   async function giveDiagnosis() {
-    var d = DIAGNOSES[diagnosisKey()];
+    var d = isDynalite() ? DYN_DIAGNOSES[diagnosisKey()] : DIAGNOSES[diagnosisKey()];
     var extra = '';
     if (answers.when === 'After a storm or power outage') {
       extra = '\nPower events often take out the network power supply or corrupt the controller programming — that fits what you\u2019re describing.';
     }
+    if (isDynalite() && answers.dynaliteKeypads) {
+      if (answers.dynaliteKeypads.indexOf('No,') === 0) {
+        extra += '\nKeypads with no light at all point to the DyNet power supply or the network cabling — that fits a network fault rather than a single keypad.';
+      } else if (answers.dynaliteKeypads.indexOf('Some') === 0) {
+        extra += '\nSome keypads lit and some dark usually means a break, or a failed device part-way along the DyNet run.';
+      } else {
+        extra += '\nKeypads lighting up but not responding usually means the DyNet messages aren\u2019t getting through — a network fault, not a power fault.';
+      }
+    }
     await bot('Here\u2019s my best read on it:\n\n' + d.cause + extra, 700);
     await bot('One safe thing to try: ' + d.safe, 600);
     await bot('To know for sure, George diagnoses it on site with the manufacturer software — Toolkit for C-Bus, System Builder for Dynalite. A general electrician can\u2019t see this without it.', 500);
-    track('muse_diag_diagnosed', { symptom: answers.symptom, system: answers.system });
+    track('doctor_diag_diagnosed', { symptom: answers.symptom, system: answers.system });
     await bot('Want me to book George in? I just need your name and number.', 400);
     freeText('Your name', 'Next', function (name) {
       answers.name = name;
@@ -305,16 +473,18 @@
 
   async function submitLead() {
     await bot('Sending that to George now…', 300);
+    var dk = diagnosisKey();
     var transcript = [
-      'Muse diagnostic — ' + (answers.symptom || ''),
+      currentDoctor + ' diagnostic — ' + (answers.symptom || ''),
       'System: ' + (answers.system || 'Not sure'),
       'Scope: ' + (answers.scope || ''),
       'Started: ' + (answers.when || ''),
-      'Likely cause: ' + DIAGNOSES[diagnosisKey()].cause,
+      (isDynalite() ? 'Keypads: ' + (answers.dynaliteKeypads || '') + '\n' : '') +
+      'Likely cause: ' + (isDynalite() ? DYN_DIAGNOSES[dk].cause : DIAGNOSES[dk].cause),
       'Preferred visit window: ' + (answers.window || ''),
       'Suburb: ' + (answers.suburb || '')
     ].join('\n');
-    var urgent = (diagnosisKey() === 'stuck' || diagnosisKey() === 'dead');
+    var urgent = (dk === 'stuck' || dk === 'dead' || dk === 'dyn_stuck' || dk === 'dyn_dead');
     var data = {
       path: 'muse-diagnostic',
       name: answers.name || '',
@@ -323,7 +493,7 @@
       system: answers.system || '',
       location: answers.suburb || '',
       urgency: urgent ? 'System currently down' : 'This week',
-      service: 'Diagnostic visit',
+      service: isDynalite() ? 'Dynalite diagnostic visit' : 'Diagnostic visit',
       message: transcript,
       website: '',
       sourcePage: location.href,
@@ -339,7 +509,7 @@
       callLink();
       restartOption();
     } catch (err) {
-      track('muse_diag_error', { error: String(err.message || err) });
+      track('doctor_diag_error', { error: String(err.message || err) });
       await bot('I couldn\u2019t send that just now. Please call George on 0422 469 739, or email service@sydneyautomationco.com.au — and mention: ' + (answers.symptom || '') + ' in ' + (answers.suburb || '') + '.', 400);
       callLink();
       restartOption();
@@ -347,18 +517,24 @@
   }
 
   function restartOption() {
-    options([{ text: 'Start again', action: function () { messages.innerHTML = ''; startConversation(); } }]);
+    options([{ text: 'Start again', action: function () { messages.innerHTML = ''; setDoctor('C-Bus Doctor'); startConversation(); } }]);
   }
 
-  function openChat() {
+  // preset: 'cbus' | 'dynalite' | undefined. The chat never opens by
+  // itself — only from the floating button, the teaser, or a page button
+  // calling one of the openers below.
+  function openChat(preset) {
     if (!open) {
       open = true;
+      hideTeaser();
       win.classList.add('open');
-      if (badge) badge.style.display = 'none';
-      if (!started) { started = true; startConversation(); }
+      if (!started) { started = true; startConversation(preset); }
     }
   }
   function closeChat() { open = false; win.classList.remove('open'); }
+  window.__sacDoctorOpen = openChat;
+  window.__sacCbusDoctorOpen = function () { openChat('cbus'); };
+  window.__sacDynaliteDoctorOpen = function () { openChat('dynalite'); };
   window.__sacMuseDiagOpen = openChat;
 
   bubble.addEventListener('click', function () { open ? closeChat() : openChat(); });
