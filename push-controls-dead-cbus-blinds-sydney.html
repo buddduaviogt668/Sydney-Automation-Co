@@ -181,8 +181,8 @@
         <h2>Ask the C-Bus Doctor or the Dynalite Doctor</h2>
         <p class="dim" style="max-width:560px;margin:16px auto 28px;font-size:16px;line-height:1.8;">Answer a few quick questions and get a likely cause, then pick a preferred visit time. George confirms the exact time by phone. Not sure which system you have? Start with either &mdash; the first question sorts it out.</p>
         <div class="btns" style="justify-content:center;">
-          <button type="button" class="btn btn-primary" onclick="window.__sacMuseDiagOpen &amp;&amp; window.__sacMuseDiagOpen('cbus')" style="font-size:17px;padding:16px 36px;">Talk to the C-Bus Doctor &rarr;</button>
-          <button type="button" class="btn btn-outline" onclick="window.__sacMuseDiagOpen &amp;&amp; window.__sacMuseDiagOpen('dynalite')" style="font-size:17px;padding:16px 36px;">Talk to the Dynalite Doctor &rarr;</button>
+          <button type="button" class="btn btn-primary" onclick="window.__sacOpenDoctor &amp;&amp; window.__sacOpenDoctor('cbus')" style="font-size:17px;padding:16px 36px;">Talk to the C-Bus Doctor &rarr;</button>
+          <button type="button" class="btn btn-outline" onclick="window.__sacOpenDoctor &amp;&amp; window.__sacOpenDoctor('dynalite')" style="font-size:17px;padding:16px 36px;">Talk to the Dynalite Doctor &rarr;</button>
         </div>
         <p class="dim" style="margin-top:20px;font-size:14px;">The chat never opens on its own &mdash; it waits for you, and you can close it any time.</p>
       </div>
@@ -284,7 +284,24 @@ document.querySelectorAll('.faq-item').forEach(item=>{
 const floatCta=document.querySelector('.sac-float-cta');
 if(floatCta){window.addEventListener('scroll',()=>{floatCta.style.display=window.scrollY>300?'flex':'none';});}
 </script>
-<script defer src="/chatbot.js"></script>
+<script defer src="/chatbot.js?v=20261130-doctor"></script>
+<script>
+  // Doctor opener with load-queue: hero/page buttons used to call
+  // window.__sacMuseDiagOpen directly, which silently did nothing if
+  // chatbot.js had not finished loading (or a stale cached copy was in
+  // flight). Queue the open and retry for up to 5s instead.
+  window.__sacOpenDoctor = function (preset) {
+    var tries = 0;
+    var tryOpen = function () {
+      var fn = preset === 'dynalite' ? window.__sacDynaliteDoctorOpen
+        : preset === 'cbus' ? window.__sacCbusDoctorOpen
+        : (window.__sacDoctorOpen || window.__sacMuseDiagOpen);
+      if (typeof fn === 'function') { fn(preset); return; }
+      if (++tries < 50) setTimeout(tryOpen, 100);
+    };
+    tryOpen();
+  };
+</script>
 <script defer src="/lead-capture.js"></script>
 </body>
 </html>

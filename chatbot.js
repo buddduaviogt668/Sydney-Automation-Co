@@ -39,6 +39,13 @@
     '#sac-muse-bubble.show{opacity:1;transform:translateY(0);pointer-events:auto}',
     '#sac-muse-bubble:hover{transform:scale(1.05);box-shadow:0 6px 16px rgba(240,112,32,.6)}',
     '#sac-muse-bubble svg{display:block}',
+    // Visible voice invite: a labelled pill beside the mic button, so
+    // 'Ask C-Bus Doctor — push to talk' is readable on first load, not
+    // hidden inside the closed chat window.
+    '#sac-muse-label{background:#0d1e3c;border:1px solid #2a4a80;color:#f0f4ff;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4);opacity:0;transform:translateY(12px);pointer-events:none;transition:transform .35s ease,opacity .35s ease;white-space:nowrap}',
+    '#sac-muse-label.show{opacity:1;transform:translateY(0);pointer-events:auto}',
+    '#sac-muse-label:hover{border-color:#f07020}',
+
     // Exit-intent teaser only: short, dismissible, shown once per session.
     '#sac-doctor-teaser{width:300px;max-width:calc(100vw - 32px);background:#0d1e3c;border:1px solid #2a4a80;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.45);padding:14px 16px;color:#f0f4ff;font-size:13px;line-height:1.55;display:none;position:relative}',
     '#sac-doctor-teaser.show{display:block}',
@@ -103,9 +110,11 @@
       '<button class="sac-muse-close" type="button" aria-label="Close chat">&times;</button></div>' +
       '<div id="sac-muse-messages"></div>' +
     '</div>' +
+    '<button id="sac-muse-label" type="button">\uD83C\uDFA4 Ask C-Bus Doctor &mdash; push to talk</button>' +
     '<button id="sac-muse-bubble" type="button" aria-label="Ask C-Bus Doctor — push to talk"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>';
   document.body.appendChild(container);
 
+  var label = document.getElementById('sac-muse-label');
   var win = document.getElementById('sac-muse-window');
   var bubble = document.getElementById('sac-muse-bubble');
   var teaser = document.getElementById('sac-doctor-teaser');
@@ -130,7 +139,9 @@
 
   // Gentle: the button slides in 8 seconds after the page loads.
   // The chat itself never opens on its own.
-  setTimeout(function () { bubble.classList.add('show'); }, 8000);
+  setTimeout(function () { bubble.classList.add('show'); if (label) label.classList.add('show'); }, 8000);
+  // The label pill opens the chat too — it is the visible 'push to talk' invite.
+  if (label) label.addEventListener('click', function () { open ? closeChat() : openChat(); });
 
   // Gentle: exit intent only, once per session, and never after the
   // visitor has already opened the chat. Easy close on the teaser.
@@ -405,14 +416,14 @@
         { text: '\uD83C\uDFA4 Push to talk — speak it', action: function () { voiceFirst(); } },
         { text: 'C-Bus', action: function () { setDoctor('C-Bus Doctor'); answers.system = 'Clipsal C-Bus'; cbusSymptoms(); } },
         { text: 'Dynalite', action: function () { setDoctor('Dynalite Doctor'); answers.system = 'Signify Dynalite'; dynaliteSymptoms(); } },
-        { text: 'Not sure', action: function () { setDoctor('Diagnostic Assistant'); answers.system = 'Not sure'; genericSymptoms(); } }
+        { text: 'Not sure', action: function () { setDoctor('C-Bus / Dynalite Doctor'); answers.system = 'Not sure'; genericSymptoms(); } }
       ]);
       return;
     }
     options([
       { text: 'C-Bus', action: function () { setDoctor('C-Bus Doctor'); answers.system = 'Clipsal C-Bus'; cbusSymptoms(); } },
       { text: 'Dynalite', action: function () { setDoctor('Dynalite Doctor'); answers.system = 'Signify Dynalite'; dynaliteSymptoms(); } },
-      { text: 'Not sure', action: function () { setDoctor('Diagnostic Assistant'); answers.system = 'Not sure'; genericSymptoms(); } }
+      { text: 'Not sure', action: function () { setDoctor('C-Bus / Dynalite Doctor'); answers.system = 'Not sure'; genericSymptoms(); } }
     ]);
   }
 
@@ -513,24 +524,12 @@
     ]);
   }
 
-  // Sutherland Shire pick list: George's home patch first, so Shire
-  // visitors tap their suburb instead of typing it. Same flow for
-  // C-Bus Doctor and Dynalite Doctor — askSuburb is shared.
-  // 'Another suburb' falls back to the free-text box for anywhere else.
-  var SHIRE_SUBURBS = ['Menai', 'Sutherland', 'Cronulla', 'Miranda', 'Caringbah', 'Gymea', 'Engadine', 'Kirrawee', 'Jannali', 'Como', 'Oyster Bay', 'Illawong', 'Bangor', 'Alfords Point', 'Barden Ridge'];
-
   async function askSuburb() {
-    await bot('Which suburb are you in? Tap yours below — or pick \u201cAnother suburb\u201d to type it.');
-    var list = SHIRE_SUBURBS.map(function (s) {
-      return { text: s, action: function () { answers.suburb = s; giveDiagnosis(); } };
+    await bot('Which suburb are you in?');
+    freeText('e.g. Menai, Bondi, Mosman', 'Next', function (v) {
+      answers.suburb = v;
+      giveDiagnosis();
     });
-    list.push({ text: 'Another suburb', action: function () {
-      freeText('e.g. Bondi, Mosman', 'Next', function (v) {
-        answers.suburb = v;
-        giveDiagnosis();
-      });
-    } });
-    options(list);
   }
 
   function isDynalite() { return answers.system === 'Signify Dynalite'; }
@@ -691,6 +690,7 @@
   window.__sacCbusDoctorOpen = function () { openChat('cbus'); };
   window.__sacDynaliteDoctorOpen = function () { openChat('dynalite'); };
   window.__sacMuseDiagOpen = openChat;
+  window.__sacDoctorLoaded = true;
 
   bubble.addEventListener('click', function () { open ? closeChat() : openChat(); });
   closeBtn.addEventListener('click', closeChat);
