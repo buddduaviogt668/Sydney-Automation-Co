@@ -14,7 +14,8 @@
 // the word "Muse" never appears in anything a visitor sees.
 // Voice-first, like Google Assistant: the invite is "Ask C-Bus Doctor —
 // push to talk". Tap the mic and speak — speech-to-text fills the
-// answer, and the Doctor reads its reply aloud (speechSynthesis).
+// answer, and the Doctor reads its reply aloud in a woman's British
+// voice (speechSynthesis, en-GB).
 // Typing is always the fallback. Gentle by design: small floating
 // button that slides in after 8 seconds, a short teaser on exit intent
 // only, easy close, and the chat never opens by itself.
@@ -170,16 +171,45 @@
   });
 
   // Voice-first: once the visitor has pushed to talk, the Doctor reads
-  // its replies aloud (speechSynthesis, en-AU) and listens for the next
+  // its replies aloud in a woman's British voice (speechSynthesis,
+  // en-GB) and listens for the next
   // answer. Typing always works too. Nothing is recorded or uploaded.
   var voiceMode = false;
   var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // Pick the best available British woman's voice at runtime — never
+  // hardcode a voice name, as the voices on a visitor's device vary.
+  // Preference: a named en-GB female voice (e.g. Google UK English
+  // Female, Microsoft Sonia, Serena, Libby), then any en-GB female
+  // voice, then any en-GB voice, then any female English voice.
+  var FEMALE_VOICE_NAMES = /google uk english female|sonia|serena|libby|maisie|female/i;
+  function pickDoctorVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { return null; }
+    if (!voices.length) return null;
+    function isEnGB(v) { return (v.lang || '').toLowerCase().indexOf('en-gb') === 0; }
+    function isFemale(v) { return FEMALE_VOICE_NAMES.test(v.name || ''); }
+    var i, v;
+    for (i = 0; i < voices.length; i++) { v = voices[i]; if (isEnGB(v) && isFemale(v)) return v; }
+    for (i = 0; i < voices.length; i++) { v = voices[i]; if (isEnGB(v)) return v; }
+    for (i = 0; i < voices.length; i++) { v = voices[i]; if ((v.lang || '').toLowerCase().indexOf('en') === 0 && isFemale(v)) return v; }
+    return null;
+  }
+  // Voices load asynchronously in some browsers; refresh the pick when
+  // they arrive so the next reply uses the British woman's voice.
+  try {
+    if ('speechSynthesis' in window && window.speechSynthesis.addEventListener) {
+      window.speechSynthesis.addEventListener('voiceschanged', function () { pickDoctorVoice(); });
+    }
+  } catch (e) {}
   function speak(text) {
     if (!voiceMode || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(String(text).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, ''));
-      u.lang = 'en-AU';
+      u.lang = 'en-GB';
+      var voice = pickDoctorVoice();
+      if (voice) u.voice = voice;
       u.rate = 1;
       window.speechSynthesis.speak(u);
     } catch (e) {}
@@ -188,7 +218,7 @@
     if (!SpeechRec) { if (onFail) onFail(); return; }
     var rec;
     try { rec = new SpeechRec(); } catch (e) { if (onFail) onFail(); return; }
-    rec.lang = 'en-AU';
+    rec.lang = 'en-GB';
     rec.interimResults = false;
     rec.continuous = false;
     var done = false;
@@ -270,7 +300,7 @@
         voiceMode = true;
         var rec;
         try { rec = new SpeechRec(); } catch (e) { return; }
-        rec.lang = 'en-AU';
+        rec.lang = 'en-GB';
         rec.interimResults = true;
         rec.continuous = false;
         var finalText = '';
@@ -410,7 +440,7 @@
       return;
     }
     await bot('Hi — is it a C-Bus system or a Dynalite system?');
-    await bot('Ask C-Bus Doctor — push to talk. Tap the mic and tell me what\u2019s happening, or just type. I\u2019ll read my answers aloud once you\u2019ve talked.', 400);
+    await bot('Ask C-Bus Doctor — push to talk. Tap the mic and tell me what\u2019s happening, or just type. I\u2019ll read my answers aloud in a British voice once you\u2019ve talked.', 400);
     if (SpeechRec) {
       options([
         { text: '\uD83C\uDFA4 Push to talk — speak it', action: function () { voiceFirst(); } },
