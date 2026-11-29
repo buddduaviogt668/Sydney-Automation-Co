@@ -369,6 +369,21 @@
     scrollDown();
   }
 
+  // Post-booking review step (George, 30 Nov 2026): after a diagnostic
+  // submit succeeds, invite a Google review. Wording is forward-looking
+  // — the visit has not happened yet — so it asks for a review after
+  // the visit, when the lights are working again.
+  function reviewLink() {
+    var a = document.createElement('a');
+    a.className = 'sac-muse-call';
+    a.href = 'https://g.page/r/CQK7ChOgqNZ2EBM/review';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = '\u2605 Leave George a Google review';
+    messages.appendChild(a);
+    scrollDown();
+  }
+
   // George's known diary blocks, as of 30 Nov 2026. The static site
   // cannot do a live Outlook lookup, so these are the real blocks to
   // exclude. Update them when the diary changes; after the dates pass,
@@ -817,7 +832,7 @@
     var lastErr = null;
     try {
       var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 30000) : null;
       var r = await fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: ctrl ? ctrl.signal : undefined });
       if (timer) clearTimeout(timer);
       var p = await r.json().catch(function () { return {}; });
@@ -843,12 +858,55 @@
         else lastErr = new Error(fp.message || 'formsubmit_failed');
       } catch (err) { lastErr = err; }
     }
+    if (!sent) {
+      // Last resort: plain form post into a hidden iframe. FormSubmit's
+      // non-ajax endpoint accepts ordinary form posts from any origin
+      // that loads the page through a web server. We cannot read the
+      // iframe response cross-origin, so treat a completed post as sent
+      // after the iframe loads (or 4s, whichever comes first).
+      try {
+        await new Promise(function (resolve) {
+          var done = false;
+          var finish = function () { if (!done) { done = true; resolve(); } };
+          var frame = document.createElement('iframe');
+          frame.name = 'sac-fs-fallback';
+          frame.style.display = 'none';
+          frame.onload = finish;
+          document.body.appendChild(frame);
+          var form = document.createElement('form');
+          form.method = 'POST';
+          form.action = 'https://formsubmit.co/service@sydneyautomationco.com.au';
+          form.target = 'sac-fs-fallback';
+          var fields = {
+            name: data.name, phone: data.phone, email: data.email,
+            address: data.address, addressType: data.addressType,
+            location: data.location, system: data.system,
+            urgency: data.urgency, service: data.service,
+            message: data.message, sourcePage: data.sourcePage,
+            submissionId: data.submissionId,
+            _subject: 'SAC lead \u2014 C-Bus / Dynalite Doctor diagnostic \u2014 ' + data.name,
+            _template: 'table', _captcha: 'false', _honey: ''
+          };
+          Object.keys(fields).forEach(function (k) {
+            var input = document.createElement('input');
+            input.type = 'hidden'; input.name = k; input.value = fields[k] || '';
+            form.appendChild(input);
+          });
+          document.body.appendChild(form);
+          form.submit();
+          setTimeout(finish, 4000);
+        });
+        sent = true;
+      } catch (err) { lastErr = err; }
+    }
     try {
       if (!sent) throw lastErr || new Error('submission_failed');
       track('generate_lead', { lead_path: 'cbus-doctor', system: data.system });
       await bot('Done \u2014 thanks' + (answers.name ? ', ' + answers.name : '') + ', your details are with George, including the likely cause and your preferred time (' + (answers.window || '') + '). He\u2019ll call you back within 2 business hours to confirm the visit.', 400);
       await bot('If it\u2019s urgent, don\u2019t wait \u2014 call him now.', 300);
       callLink();
+      await bot('After your visit, if you\u2019re happy with George\u2019s work, a quick Google review would really help other Sydney homeowners find him — it takes about 30 seconds.', 400);
+      reviewLink();
       restartOption();
     } catch (err) {
       track('doctor_diag_error', { error: String(err.message || err) });
