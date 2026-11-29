@@ -55,6 +55,8 @@ module.exports = async function handler(req, res) {
   const name = clean(body.name, 120);
   const phone = clean(body.phone, 80);
   const email = clean(body.email, 160);
+  const address = clean(body.address, 200);
+  const addressType = clean(body.addressType, 40);
   const location = clean(body.location, 160);
   const message = clean(body.message, 3000);
   const sourcePage = clean(body.sourcePage, 500);
@@ -82,6 +84,8 @@ module.exports = async function handler(req, res) {
     `Name: ${name}`,
     `Phone: ${phone || 'Not supplied'}`,
     `Email: ${email || 'Not supplied'}`,
+    `Visit address: ${address || 'Not supplied'}`,
+    `Address type: ${addressType || 'Not supplied'}`,
     `Location: ${location || 'Not supplied'}`,
     `Preferred contact: ${contactPreference || 'Not supplied'}`,
     `System: ${system || 'Not supplied'}`,
@@ -114,7 +118,7 @@ module.exports = async function handler(req, res) {
       const jobResponse = await fetch(`${jobSystemUrl.replace(/\/$/, '')}/api/leads`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${jobSystemToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path, name, phone, email, location, contactPreference, system, urgency, service, message, sourcePage, submissionId }),
+        body: JSON.stringify({ path, name, phone, email, address, addressType, location, contactPreference, system, urgency, service, message, sourcePage, submissionId }),
         signal: timeout(),
       });
       const jobResult = await jobResponse.json().catch(() => ({}));
@@ -140,6 +144,8 @@ module.exports = async function handler(req, res) {
         name,
         phone,
         email,
+        address,
+        addressType,
         location,
         path: PATH_LABELS[path],
         contactPreference,
@@ -193,6 +199,8 @@ module.exports = async function handler(req, res) {
     name,
     phone,
     email,
+    address,
+    addressType,
     location,
     contactPreference,
     system,
