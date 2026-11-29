@@ -12,6 +12,7 @@ const PATH_LABELS = {
   // Kept so older cached Doctor chat JS (path 'muse-diagnostic') still works.
   'muse-diagnostic': 'C-Bus / Dynalite Doctor diagnostic',
   'homepage-inline': 'Homepage inline quote request',
+  'pay-online': 'Online payment started',
   contact: 'Contact page enquiry',
   quote: 'Website quote request',
 };
@@ -168,6 +169,30 @@ module.exports = async function handler(req, res) {
       return json(res, 200, { ok: true, id: 'accepted', provider: jobDelivered ? 'job-system+formsubmit' : 'formsubmit' });
     }
     console.error('FormSubmit lead delivery failed', formSubmit.status, formResult.message || '');
+    // Retry once as an ordinary form-encoded post — FormSubmit's classic
+    // endpoint accepts that even when its ajax/JSON endpoint fails from
+    // a serverless IP.
+    try {
+      const formBody = new URLSearchParams({
+        name, phone, email, address, addressType, location,
+        path: PATH_LABELS[path], contactPreference, system, urgency,
+        service, message, sourcePage, submissionId,
+        _subject: subject, _template: 'table', _captcha: 'false',
+        _honey: clean(body.website, 200),
+      });
+      const formRetry = await fetch(`https://formsubmit.co/${encodeURIComponent(to)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: origin, Referer: referer, 'User-Agent': 'Sydney-Automation-Co-Leads/1.0' },
+        body: formBody.toString(),
+        signal: timeout(),
+      });
+      if (formRetry.ok) {
+        return json(res, 200, { ok: true, id: 'accepted', provider: jobDelivered ? 'job-system+formsubmit-form' : 'formsubmit-form' });
+      }
+      console.error('FormSubmit form-encoded retry failed', formRetry.status);
+    } catch (err) {
+      console.error('FormSubmit form-encoded retry exception', err.message || err);
+    }
   } catch (err) {
     console.error('FormSubmit lead delivery exception', err.message || err);
   }
