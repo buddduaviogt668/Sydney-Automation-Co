@@ -1939,7 +1939,7 @@
               var p = await r.json().catch(function(){return {};});
               if (!r.ok || !p.ok || !p.id || p.provider === 'fallback') throw new Error(p.error || 'submission_failed');
               if (typeof gtag === 'function') gtag('event','generate_lead',{lead_path:'homepage-inline',system:data.system});
-              result.innerHTML = '<p style="color:#b7f7ce;font-weight:700;">&#10003; Details received! George will be in touch within 2 business hours. For urgent faults, call <a href="tel:0422469739" style="color:#fff;">0422 469 739</a>.</p>';
+              result.innerHTML = '<p style="color:#b7f7ce;font-weight:700;">&#10003; Details received! George will be in touch within 2 business hours. For urgent faults, call <a href="tel:0422469739" style="color:#fff;">0422 469 739</a>. You can also <a href="/pay-online" style="color:#fff;">pay your invoice online</a>.</p>';
               document.getElementById('homeLeadForm').reset();
               btn.textContent = 'Sent ✓';
             } catch(err) {
@@ -4297,7 +4297,8 @@
           <div class="footer-copy">
       <div>&copy; 2026 Sydney Automation Co. All rights reserved.</div>
       <div><a href="/privacy-policy">Privacy Policy</a>
-<a href="/booking-and-cancellation-policy">Booking &amp; Cancellation Policy</a></div>
+<a href="/booking-and-cancellation-policy">Booking &amp; Cancellation Policy</a>
+<a href="/pay-online">Pay Online</a></div>
     </div>
   </footer>
 

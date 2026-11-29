@@ -410,6 +410,7 @@ nav{position:fixed;top:40px;left:0;right:0;z-index:1150;background:rgba(14,31,61
         <div class="step-body">
           <h3>Call or Submit a Quote Request</h3>
           <p>Call George on <a href="tel:0422469739" style="color:#f07020;font-weight:700">0422 469 739</a> or use the form below to tell us about your system and issue. We respond within 2 business hours — typically same-day.</p>
+          <p style="margin-top:10px;">Already have an invoice? <a href="/pay-online" style="color:#f07020;font-weight:700">Pay your invoice online</a> — secure card payment via Stripe.</p>
         </div>
       </div>
 
@@ -451,14 +452,14 @@ nav{position:fixed;top:40px;left:0;right:0;z-index:1150;background:rgba(14,31,61
           var data = {path:'booking', name:document.getElementById('bq-name').value.trim(), phone:document.getElementById('bq-phone').value.trim(), email:document.getElementById('bq-email').value.trim(), location:document.getElementById('bq-suburb').value.trim(), system:document.getElementById('bq-system').value, service:document.getElementById('bq-service').value, urgency:document.getElementById('bq-urgency').value, message:document.getElementById('bq-message').value.trim(), contactPreference:'Phone call', sourcePage:location.href};
           if(!data.phone && !data.email){ result.innerHTML='<p style="color:#ffb4a5">Please provide a phone number or email.</p>'; return; }
           button.disabled=true; button.textContent='Sending securely…'; result.textContent='';
-          try { var response=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); var payload=await response.json().catch(function(){return {};}); if(!response.ok||!payload.ok) throw new Error(payload.error||'submission_failed'); if(typeof window.gtag==='function') window.gtag('event','generate_lead',{lead_path:'booking',system:data.system,service:data.service,urgency:data.urgency}); result.innerHTML='<p style="color:#b7f7ce"><strong>Details received.</strong> George will review the system and get back to you. For urgent faults, call <a href="tel:0422469739" style="color:#fff;font-weight:800">0422 469 739</a>.</p>'; form.reset(); button.textContent='Sent'; } catch(error) { if(typeof window.gtag==='function') window.gtag('event','lead_form_error',{lead_path:'booking',error:String(error.message||error)}); result.innerHTML='<p style="color:#ffb4a5">We could not send this just now. Please call <a href="tel:0422469739" style="color:#fff;font-weight:800">0422 469 739</a>.</p>'; button.disabled=false; button.textContent='Try again'; }
+          try { var response=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); var payload=await response.json().catch(function(){return {};}); if(!response.ok||!payload.ok) throw new Error(payload.error||'submission_failed'); if(typeof window.gtag==='function') window.gtag('event','generate_lead',{lead_path:'booking',system:data.system,service:data.service,urgency:data.urgency}); result.innerHTML='<p style="color:#b7f7ce"><strong>Details received.</strong> George will review the system and get back to you. For urgent faults, call <a href="tel:0422469739" style="color:#fff;font-weight:800">0422 469 739</a>. You can also <a href="/pay-online" style="color:#fff;font-weight:800">pay your invoice online</a>.</p>'; form.reset(); button.textContent='Sent'; } catch(error) { if(typeof window.gtag==='function') window.gtag('event','lead_form_error',{lead_path:'booking',error:String(error.message||error)}); result.innerHTML='<p style="color:#ffb4a5">We could not send this just now. Please call <a href="tel:0422469739" style="color:#fff;font-weight:800">0422 469 739</a>.</p>'; button.disabled=false; button.textContent='Try again'; }
         });
         </script>
       </div>
 
       <!-- CALL CTA -->
       <div style="text-align:center;margin-top:28px;padding:28px;background:#0d1e3c;border:1px solid #2a4a80;border-radius:12px">
-        <p style="color:#a8c0e0;font-size:15px;margin-bottom:12px">Prefer to speak directly?</p>
+        <p style="color:#a8c0e0;font-size:15px;margin-bottom:12px">Prefer to speak directly? Or <a href="/pay-online" style="color:#f07020;font-weight:700">pay your invoice online</a>.</p>
         <a style="display:inline-flex;align-items:center;gap:10px;background:#e87722;color:#fff;text-decoration:none;padding:14px 28px;border-radius:8px;font-weight:800;font-size:17px;font-family:'Barlow Condensed',sans-serif" href="tel:0422469739">📞 Call George — 0422 469 739</a>
       </div>
 
