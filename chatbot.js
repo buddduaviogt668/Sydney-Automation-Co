@@ -1,9 +1,11 @@
 // C-Bus Doctor & Dynalite Doctor \u2014 Sydney Automation Co.
 // Conversational diagnostic chat. Replaces the old static SAC diagnostic
-// chatbot. One question at a time: system -> symptom -> scope ->
-// when it started -> suburb -> likely cause + one safe thing to try ->
-// name + phone -> email (optional) + street address (optional) ->
-// preferred visit window -> lead via the site's existing
+// chatbot. Intuitive version, 1 Dec 2026: type in your own words first
+// (free-text symptom matcher, not just buttons) -> scope -> when it
+// started -> suburb -> name + phone FIRST (capture-first, so the lead
+// is saved even if the visitor stops) -> likely cause + one safe thing
+// to try -> preferred visit window -> email (optional) + street address
+// (optional) -> lead via the site's existing
 // /api/leads endpoint (path 'cbus-doctor' \u2014 customer-facing name is
 // "C-Bus Doctor" / "CBus/Dynalite Doctor", never "Muse").
 // No new backend. No live Outlook booking from the browser: the visitor
@@ -105,7 +107,7 @@
   container.innerHTML =
     '<div id="sac-doctor-teaser" role="dialog" aria-label="Diagnostic help">' +
       '<button class="sac-teaser-close" type="button" aria-label="Dismiss">&times;</button>' +
-      '<p>Ask C-Bus Doctor \u2014 push to talk. C-Bus or Dynalite playing up? Tap the mic and tell the Doctor what\u2019s happening \u2014 a few quick questions, then the likely cause.</p>' +
+      '<p>Ask C-Bus Doctor. C-Bus or Dynalite playing up? Type what\u2019s happening in your own words \u2014 a few quick questions, then the likely cause.</p>' +
       '<div class="sac-teaser-btns">' +
         '<button class="sac-teaser-btn" type="button" data-system="cbus">C-Bus Doctor</button>' +
         '<button class="sac-teaser-btn alt" type="button" data-system="dynalite">Dynalite Doctor</button>' +
@@ -113,12 +115,12 @@
     '</div>' +
     '<div id="sac-muse-window" role="dialog" aria-modal="false" aria-label="C-Bus Doctor diagnostic assistant">' +
       '<div id="sac-muse-header"><div><div class="sac-muse-title"><span class="sac-muse-dot"></span><span id="sac-muse-doctor-name">C-Bus Doctor</span></div>' +
-      '<div class="sac-muse-sub">Ask C-Bus Doctor &mdash; push to talk</div></div>' +
+      '<div class="sac-muse-sub">Ask C-Bus Doctor &mdash; type what\u2019s happening</div></div>' +
       '<button class="sac-muse-close" type="button" aria-label="Close chat">&times;</button></div>' +
       '<div id="sac-muse-messages"></div>' +
     '</div>' +
-    '<button id="sac-muse-label" type="button">\uD83C\uDFA4 Ask C-Bus Doctor &mdash; push to talk</button>' +
-    '<button id="sac-muse-bubble" type="button" aria-label="Ask C-Bus Doctor \u2014 push to talk"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>';
+    '<button id="sac-muse-label" type="button">Ask C-Bus Doctor</button>' +
+    '<button id="sac-muse-bubble" type="button" aria-label="Ask C-Bus Doctor"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>';
   document.body.appendChild(container);
 
   var label = document.getElementById('sac-muse-label');
@@ -242,7 +244,20 @@
         if (i >= chunks.length) { resolve(); return; }
         var u;
         try {
-          stopSpeakingIfFirst();
+          // Do NOT cancel() then speak() in the same tick: Chrome
+          // drops the new utterance, often after the first word
+          // ("I'm"). Cancel once up front, wait, then speak.
+          if (i === 0) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+            setTimeout(function () { speakChunk(); }, 150);
+            return;
+          }
+          speakChunk();
+        } catch (e) { resolve(); }
+      }
+      function speakChunk() {
+        var u;
+        try {
           u = new SpeechSynthesisUtterance(chunks[i]);
           u.lang = 'en-GB';
           var voice = pickDoctorVoice() || doctorVoice;
@@ -257,7 +272,6 @@
           window.speechSynthesis.speak(u);
         } catch (e) { resolve(); }
       }
-      function stopSpeakingIfFirst() { if (i === 0) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
       next();
     });
   }
@@ -271,13 +285,30 @@
   // onInterim(text) is called with live partial speech.
   function listenOnce(onText, onFail, onInterim) {
     if (!SpeechRec) { if (onFail) onFail('unsupported'); return; }
-    stopSpeaking();
+    // If the Doctor is still speaking, stop it cleanly and wait
+    // 400ms — starting the mic in the same tick as cancel() is
+    // what cut the "I'm listening" line down to just "I'm".
+    var wasSpeaking = false;
+    try { wasSpeaking = window.speechSynthesis && window.speechSynthesis.speaking; } catch (e) {}
+    if (wasSpeaking) stopSpeaking();
+    var listenDelay = wasSpeaking ? 400 : 0;
     var rec;
     try { rec = new SpeechRec(); } catch (e) { if (onFail) onFail('unsupported'); return; }
     rec.lang = 'en-AU';
     rec.interimResults = true;
     rec.continuous = true;
     rec.maxAlternatives = 1;
+    // Help recognition with the names it kept getting wrong: C-Bus,
+    // Dynalite, and Sydney suburbs. Web Speech has no custom
+    // vocabulary, so give it a JSGF grammar of the words that matter.
+    try {
+      var Grammar = window.SpeechGrammarList || window.webkitSpeechGrammarList;
+      if (Grammar) {
+        var grams = new Grammar();
+        grams.addFromString('#JSGF V1.0; grammar doctor; public <fault> = c-bus | dynalite | clipsal | wiser | push | shac | lights | switches | blinds | stuck | dead | menai | sutherland | cronulla | miranda | caringbah | gymea | engadine | kirrawee | jannali | como | oyster bay | illawong | bangor | alfords point | barden ridge | lane cove | clovelly | parramatta | penrith | sydney;', 1);
+        rec.grammars = grams;
+      }
+    } catch (e) {}
     var finalText = '';
     var done = false;
     var restarts = 0;
@@ -289,6 +320,7 @@
       else if (onFail) onFail(kind);
     };
     rec.onresult = function (ev) {
+      clearTimeout(rec._doctorTimer);
       var interim = '';
       for (var i = ev.resultIndex; i < ev.results.length; i++) {
         if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript + ' ';
@@ -298,7 +330,9 @@
       if (finalText.trim()) {
         // Wait a beat for the speaker to continue, then take it.
         clearTimeout(rec._doctorTimer);
-        rec._doctorTimer = setTimeout(function () { finish('text', finalText.trim()); }, 1200);
+        // Wait 2.8s of silence, not 1.2s: a pause between words is
+        // not the end of the sentence. Reset on every new result.
+        rec._doctorTimer = setTimeout(function () { finish('text', finalText.trim()); }, 2800);
       }
     };
     rec.onerror = function (ev) {
@@ -314,8 +348,13 @@
       restarts++;
       try { rec.start(); } catch (e) { finish('timeout'); }
     };
-    try { rec.start(); } catch (e) { if (onFail) onFail('unsupported'); }
+    if (listenDelay) setTimeout(function () { try { rec.start(); } catch (e) { if (onFail) onFail('unsupported'); } }, listenDelay);
+    else { try { rec.start(); } catch (e) { if (onFail) onFail('unsupported'); } }
   }
+  // Text-only virtual assistant, 30 Nov: push-to-talk kept failing
+  // (cut off at "I'm", wrong names, jumping ahead), so voice is off.
+  // No TTS, no mic - visitors type, the Doctor replies in text.
+  var TEXT_ONLY = true;
   async function bot(text, delay) {
     var typing = document.createElement('div');
     typing.className = 'sac-muse-typing';
@@ -329,8 +368,7 @@
     msg.textContent = text;
     messages.appendChild(msg);
     scrollDown();
-    if (voiceMode) await speak(text);
-    else speak(text);
+    if (!TEXT_ONLY) { if (voiceMode) await speak(text); else speak(text); }
   }
   function user(text) {
     var msg = document.createElement('div');
@@ -378,7 +416,7 @@
     // Web Speech API (Chrome/Edge/Safari) \u2014 no recording, no upload.
     // Hidden automatically when the browser has no speech recognition.
     // Using the mic turns voice mode on, so the Doctor reads replies aloud.
-    if (SpeechRec) {
+    if (SpeechRec && !TEXT_ONLY) {
       var mic = document.createElement('button');
       mic.type = 'button';
       mic.className = 'sac-muse-mic';
@@ -405,7 +443,7 @@
           input.value = (finalText + interim).trim();
           if (finalText.trim()) {
             clearTimeout(submitTimer);
-            submitTimer = setTimeout(function () { try { rec.stop(); } catch (e) {} stopMic(); go(); }, 1200);
+            submitTimer = setTimeout(function () { try { rec.stop(); } catch (e) {} stopMic(); go(); }, 2500);
           }
         };
         rec.onend = function () { stopMic(); };
@@ -559,6 +597,18 @@
       cause: 'Most likely a faulty sensor, a schedule running when it shouldn\u2019t, or a relay fault. Lights turning themselves on is almost never the switch.',
       safe: 'Note the time it happens and which lights come on. That pattern tells George a lot.'
     },
+    flicker: {
+      cause: 'Most likely a failing dimmer, an LED that does not suit the dimmer, or a loose connection. Flickering that started after a lamp change is usually the lamp/dimmer pairing.',
+      safe: 'Note which lights flicker, and whether it is all of them or just one room. Don\u2019t swap dimmers or open fittings \u2014 George can test the dimmer and the lamp pairing on site.'
+    },
+    scenes: {
+      cause: 'Most likely the automation controller programming is gone \u2014 scenes live in the controller, so when they vanish the switches still work one-by-one but the scenes do nothing. That happens when a controller dies or its programming is lost after a power event.',
+      safe: 'Try one scene button and note whether anything at all responds. Don\u2019t reprogram anything \u2014 the fix is a replacement automation controller, and the 5500AC2 is the preferred option, with the 5500NAC2 as the alternative.'
+    },
+    app: {
+      cause: 'Most likely the home controller (Wiser / automation controller) is offline, or the phone app has lost its login to it. If the wall switches still work, the lights themselves are fine \u2014 it is the remote control link that is down.',
+      safe: 'Check whether the wall switches still work, and whether the controller has any lights on. Don\u2019t factory-reset the controller \u2014 that wipes the programming. Note the app name and what it says when you try to connect.'
+    },
     other: {
       cause: 'Hard to say from that alone \u2014 and guessing is how these jobs go wrong. This one needs George on site with the manufacturer software to see what the network is actually doing.',
       safe: 'Don\u2019t reset or reprogram anything. Note what changed just before it started, if anything.'
@@ -601,6 +651,57 @@
     if (answers.when) bits.push('started ' + answers.when.toLowerCase());
     return bits.join(', ');
   }
+  // Intuitive free-text matcher, 1 Dec 2026 (Anthropic skills pattern:
+  // teach the Doctor the real words people use, instead of only
+  // offering buttons). Normalises typos/curly quotes, then checks
+  // phrase lists in order — most specific first. Returns
+  // { system, symptom } — symptom is always one of the canonical
+  // labels diagnosisKey() already understands, so the likely-cause
+  // and the lead transcript stay consistent.
+  function normText(v) {
+    return String(v || '').toLowerCase()
+      .replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"')
+      .replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function hasAny(t, words) {
+    for (var i = 0; i < words.length; i++) if (t.indexOf(words[i]) !== -1) return true;
+    return false;
+  }
+  function matchSymptom(raw) {
+    var t = normText(raw);
+    var system = 'Clipsal C-Bus';
+    if (hasAny(t, ['dynalite', 'dynet', 'dynet', 'signify', 'dy net'])) system = 'Signify Dynalite';
+    else if (hasAny(t, ['c-bus', 'cbus', 'clipsal'])) system = 'Clipsal C-Bus';
+    var symptom = null;
+    if (hasAny(t, ['blind', 'curtain', 'shutter', 'roller blind'])) symptom = 'Blinds not working';
+    else if (hasAny(t, ['stuck on', 'stuck open', 'wont turn off', "won't turn off", 'will not turn off', 'cant turn off', "can't turn off", 'cannot turn off', 'stays on', 'stay on', 'always on', 'left on', 'wont go off', "won't go off", 'not turning off'])) symptom = 'Lights stuck on';
+    else if (hasAny(t, ['by themselves', 'on their own', 'turn themselves', 'turns itself', 'middle of the night', 'randomly turn on', 'randomly turns on', 'ghost', 'come on by', 'switch themselves'])) symptom = 'Lights turning on by themselves';
+    else if (hasAny(t, ['flicker', 'flashing', 'blinking', 'dimming', 'goes dim', 'going dim', 'buzzing', 'humming', 'pulsing'])) symptom = 'Lights flickering / dimming';
+    else if (hasAny(t, ['scene', 'welcome home', 'goodnight', 'good night', 'goodbye', 'preset', 'scenes gone', 'scenes disappeared', 'scenes vanished'])) symptom = 'Scenes gone';
+    else if (hasAny(t, ['wiser', 'app not working', 'phone app', 'remote control', 'cant connect', "can't connect", 'wont connect', 'login', 'password', 'app wont', 'app won'])) symptom = 'App / remote control not working';
+    else if (hasAny(t, ['dead', 'wont turn on', "won't turn on", 'will not turn on', 'nothing works', 'no power', 'not working', 'not responding', 'nothing responds', 'not respond', 'doesnt respond', "doesn't respond", 'unresponsive', 'no response', 'black', 'everything off', 'lights are off', 'stopped working', 'went out', 'no lights'])) symptom = 'Lights dead / won\u2019t turn on';
+    else if (hasAny(t, ['switch', 'keypad', 'button', 'edlt', 'saturn', 'dlt', 'panel', 'wall switch'])) symptom = 'Switches not working';
+    else if (system === 'Signify Dynalite') symptom = 'Keypads not responding';
+    if (system === 'Signify Dynalite' && symptom === 'Switches not working') symptom = 'Keypads not responding';
+    return { system: system, symptom: symptom || raw };
+  }
+  // Free-text first: visitor types in their own words, the Doctor
+  // says back what it understood, and asks them to confirm — never
+  // silently forces their words into a button label. `next` runs
+  // after a confirmed symptom (askScope, or askDynaliteDetail).
+  async function handleFreeText(v, next) {
+    answers.freeText = v;
+    var m = matchSymptom(v);
+    answers.system = m.system;
+    setDoctor(m.system === 'Signify Dynalite' ? 'Dynalite Doctor' : 'C-Bus Doctor');
+    answers.symptom = m.symptom;
+    await bot('Thanks \u2014 that sounds like: ' + m.symptom + '. Did I get that right?', 400);
+    options([
+      { text: 'Yes, that\u2019s right', action: function () { next(); } },
+      { text: 'No \u2014 let me pick from the list', action: function () { if (m.system === 'Signify Dynalite') dynaliteSymptoms(); else cbusSymptoms(); } },
+      { text: 'Let me type it again', action: function () { freeText('Type what\u2019s happening with your lights, switches or blinds\u2026', 'Send', function (v2) { handleFreeText(v2, next); }); } }
+    ]);
+  }
   async function pickSymptom(text, next) {
     answers.symptom = text;
     await bot('Got it \u2014 ' + text + '. That sounds frustrating. Thanks for telling me, I\u2019ll keep that in mind.', 400);
@@ -619,6 +720,7 @@
     });
   }
   function askEmail(next) {
+    answers.emailAsked = true;
     bot('Thanks, ' + (answers.name || 'there') + ' \u2014 what\u2019s your email, so George can confirm the visit and send the details after the diagnosis?', 400).then(function () {
       freeText('Your email address', 'Next', function (email) {
         answers.email = email || '';
@@ -663,9 +765,10 @@
     var morningDay = nextOpenMorning();
     var label = dayLabel(morningDay) + ' morning (9am-12pm)';
     await bot('Want me to book George for ' + dayLabel(morningDay) + ' morning (9am\u201312pm)? That\u2019s the soonest I can offer. Visit hours are 9am\u20135pm, last booking 4pm \u2014 he confirms the exact time by phone.', 400);
+    callLink();
     options([
-      { text: 'Yes \u2014 book George for ' + dayLabel(morningDay) + ' morning', action: function () { answers.window = label; askNamePhone(submitLead); } },
-      { text: 'Let me pick another time', action: function () { askNamePhone(askWindow); } },
+      { text: 'Yes \u2014 book George for ' + dayLabel(morningDay) + ' morning', action: function () { answers.window = label; if (answers.captured) askContactDetails(submitLead); else askNamePhone(submitLead); } },
+      { text: 'Let me pick another time', action: function () { if (answers.captured) askContactDetails(askWindow); else askNamePhone(askWindow); } },
       { text: 'Not yet, just the diagnosis for now', action: function () {
         bot('No problem at all \u2014 I\u2019ve got everything here whenever you\u2019re ready. Just tap Start again, or call George on 0422 469 739.', 400).then(function () { callLink(); restartOption(); });
       } }
@@ -680,34 +783,32 @@
       setDoctor('Dynalite Doctor');
       answers.system = 'Signify Dynalite';
       await bot('Hi, I\u2019m the Dynalite Doctor \u2014 really glad you found me. Sorry your Dynalite is playing up; let\u2019s work it out together. What\u2019s it doing?');
-      await bot('Pick the closest one. A few quick questions, then I\u2019ll tell you the likely cause.', 400);
+      await bot('Type it in your own words below \u2014 or tap a button if that\u2019s easier. A few quick questions, then I\u2019ll tell you the likely cause.', 400);
+      freeText('Type what\u2019s happening with your lights, switches or scenes\u2026', 'Send', function (v) { handleFreeText(v, askDynaliteDetail); });
       dynaliteSymptoms();
+      callLink();
       return;
     }
     if (preset === 'cbus') {
       setDoctor('C-Bus Doctor');
       answers.system = 'Clipsal C-Bus';
       await bot('Hi, I\u2019m the C-Bus Doctor \u2014 really glad you found me. Sorry your C-Bus is playing up; let\u2019s sort it out together. What\u2019s it doing?');
-      await bot('Pick the closest one \u2014 I\u2019ll ask a few quick questions, then tell you the likely cause.', 400);
+      await bot('Type it in your own words below \u2014 or tap a button if that\u2019s easier. A few quick questions, then I\u2019ll tell you the likely cause.', 400);
+      freeText('Type what\u2019s happening with your lights, switches or blinds\u2026', 'Send', function (v) { handleFreeText(v, askScope); });
       cbusSymptoms();
+      callLink();
       return;
     }
-    await bot('Hi, welcome \u2014 I\u2019m the C-Bus Doctor. Sorry something\u2019s playing up at your place; I\u2019m here to help, and I\u2019ll listen properly. Is it a C-Bus system or a Dynalite system?');
-    await bot('Ask C-Bus Doctor \u2014 push to talk. Tap the mic and tell me what\u2019s happening, or just type. I\u2019ll read my answers aloud in a British voice once you\u2019ve talked.', 400);
-    if (SpeechRec) {
-      options([
-        { text: '\uD83C\uDFA4 Push to talk \u2014 speak it', action: function () { voiceFirst(); } },
-        { text: 'C-Bus', action: function () { setDoctor('C-Bus Doctor'); answers.system = 'Clipsal C-Bus'; cbusSymptoms(); } },
-        { text: 'Dynalite', action: function () { setDoctor('Dynalite Doctor'); answers.system = 'Signify Dynalite'; dynaliteSymptoms(); } },
-        { text: 'Not sure', action: function () { setDoctor('C-Bus / Dynalite Doctor'); answers.system = 'Not sure'; genericSymptoms(); } }
-      ]);
-      return;
-    }
+    await bot('Hi, welcome \u2014 I\u2019m the C-Bus Doctor, your virtual assistant for C-Bus and Dynalite faults. Sorry something\u2019s playing up at your place; I\u2019m here to help.');
+    await bot('Type what\u2019s happening in your own words below \u2014 or tap a button if that\u2019s easier. I\u2019ll ask a few quick questions, tell you the likely cause, and I can book George in for a visit.', 400);
+    freeText('Type what\u2019s happening with your lights, switches or blinds\u2026', 'Send', function (v) { handleFreeText(v, askScope); });
     options([
       { text: 'C-Bus', action: function () { setDoctor('C-Bus Doctor'); answers.system = 'Clipsal C-Bus'; cbusSymptoms(); } },
       { text: 'Dynalite', action: function () { setDoctor('Dynalite Doctor'); answers.system = 'Signify Dynalite'; dynaliteSymptoms(); } },
-      { text: 'Not sure', action: function () { setDoctor('C-Bus / Dynalite Doctor'); answers.system = 'Not sure'; genericSymptoms(); } }
+      { text: 'Not sure', action: function () { setDoctor('C-Bus / Dynalite Doctor'); answers.system = 'Not sure'; genericSymptoms(); } },
+      { text: 'Pick from the list instead', action: function () { cbusSymptoms(); } }
     ]);
+    callLink();
   }
 
   // Voice-first entry: tap mic, speak the fault, the Doctor hears it,
@@ -732,16 +833,17 @@
       answers.freeText = heard;
       var t = heard.toLowerCase();
       if (t.indexOf('dynalite') !== -1) { setDoctor('Dynalite Doctor'); answers.system = 'Signify Dynalite'; dynaliteSymptoms(); return; }
-      setDoctor('C-Bus Doctor');
-      answers.system = 'Clipsal C-Bus';
-      if (t.indexOf('stuck on') !== -1 || t.indexOf('stuck') !== -1) answers.symptom = 'Lights stuck on';
-      else if (t.indexOf('blind') !== -1) answers.symptom = 'Blinds not working';
-      else if (t.indexOf('switch') !== -1) answers.symptom = 'Switches not working';
-      else if (t.indexOf('by themselves') !== -1 || t.indexOf('turn themselves on') !== -1 || t.indexOf('on their own') !== -1) answers.symptom = 'Lights turning on by themselves';
-      else if (t.indexOf('dead') !== -1 || t.indexOf('won\u2019t turn on') !== -1 || t.indexOf('wont turn on') !== -1 || t.indexOf('not working') !== -1) answers.symptom = 'Lights dead / won\u2019t turn on';
-      else answers.symptom = heard;
-      await bot('Thanks \u2014 I heard \u201c' + heard + '\u201d. That sounds frustrating \u2014 I\u2019ll keep that in mind.', 400);
-      askScope();
+      var m = matchSymptom(heard);
+      setDoctor(m.system === 'Signify Dynalite' ? 'Dynalite Doctor' : 'C-Bus Doctor');
+      answers.system = m.system;
+      answers.symptom = m.symptom;
+      await bot('Thanks \u2014 I heard \u201c' + heard + '\u201d. Did I get that right?', 400);
+      options([
+        { text: 'Yes, that\u2019s right', action: function () { askScope(); } },
+        { text: 'No \u2014 let me say it again', action: function () { voiceFirst(1); } },
+        { text: 'Let me type it', action: function () { cbusSymptoms(); } }
+      ]);
+      return;
     }, async function (reason) {
       status.remove();
       if (reason === 'blocked') {
@@ -768,8 +870,12 @@
       { text: 'Switches not working', action: function () { pickSymptom('Switches not working', askScope); } },
       { text: 'Blinds not working', action: function () { pickSymptom('Blinds not working', askScope); } },
       { text: 'Lights turning on by themselves', action: function () { pickSymptom('Lights turning on by themselves', askScope); } },
+      { text: 'Lights flickering / dimming', action: function () { pickSymptom('Lights flickering / dimming', askScope); } },
+      { text: 'Scenes gone', action: function () { pickSymptom('Scenes gone', askScope); } },
+      { text: 'App / remote control not working', action: function () { pickSymptom('App / remote control not working', askScope); } },
       { text: 'Something else', action: function () { pickSymptom('Something else', askScope); } }
     ]);
+    callLink();
   }
 
   function dynaliteSymptoms() {
@@ -817,6 +923,7 @@
 
   async function askScope() {
     await bot('Thanks \u2014 ' + (answers.symptom || 'that') + ', got it. How much of it is affected?');
+    callLink();
     options([
       { text: 'All of it', action: function () { answers.scope = 'All of it'; askWhen(); } },
       { text: 'Some lights or rooms', action: function () { answers.scope = 'Some lights or rooms'; askWhen(); } },
@@ -826,6 +933,7 @@
 
   async function askWhen() {
     await bot('Thanks. When did it start?');
+    callLink();
     options([
       { text: 'Just started today', action: function () { answers.when = 'Just started today'; askSuburb(); } },
       { text: 'This week', action: function () { answers.when = 'This week'; askSuburb(); } },
@@ -838,8 +946,38 @@
     await bot('Got it \u2014 ' + (answers.symptom || 'that') + ', started ' + (answers.when || 'recently').toLowerCase() + '. Which suburb are you in? I\u2019ll remember all of this.');
     freeText('e.g. Menai, Bondi, Mosman', 'Next', function (v) {
       answers.suburb = v;
-      giveDiagnosis();
+      captureContact(giveDiagnosis);
     });
+  }
+  // Capture-first, 1 Dec 2026: name + phone BEFORE the diagnosis, so
+  // the lead is saved even if the visitor stops after the likely cause.
+  // Phone is the only must-have. Email + address come later, before
+  // the lead is sent (see askContactDetails).
+  function captureContact(next) {
+    bot('Before I tell you the likely cause \u2014 what\u2019s your name, and the best number for George to call you back on? Your phone is the only must-have; I won\u2019t share it with anyone else.', 400).then(function () {
+      freeText('Your name', 'Next', function (name) {
+        answers.name = name;
+        freeText('Your phone number', 'Next', function (phone) {
+          answers.phone = phone;
+          answers.captured = true;
+          next();
+        }, {
+          inputType: 'tel',
+          validate: function (v) {
+            var digits = String(v).replace(/[^0-9]/g, '');
+            return digits.length >= 8 ? null : 'That number looks a bit short \u2014 could you check it? George needs a number he can call you back on.';
+          }
+        });
+      });
+    });
+  }
+  // Email + address, only once, before the lead is sent. Used after
+  // capture-first (name/phone already known) so offerBooking can go
+  // straight to the visit window without asking for a name again.
+  function askContactDetails(next) {
+    if (answers.emailAsked) { next(); return; }
+    answers.emailAsked = true;
+    askEmail(next);
   }
 
   function isDynalite() { return answers.system === 'Signify Dynalite'; }
@@ -854,6 +992,9 @@
       return 'dyn_other';
     }
     if (s.indexOf('stuck') === 0) return 'stuck';
+    if (s.indexOf('flicker') !== -1) return 'flicker';
+    if (s.indexOf('Scenes') === 0) return 'scenes';
+    if (s.indexOf('App') === 0) return 'app';
     if (s.indexOf('dead') !== -1) return 'dead';
     if (s.indexOf('Switches') === 0) return 'switches';
     if (s.indexOf('Blinds') === 0) return 'blinds';
@@ -881,6 +1022,7 @@
     await bot('To know for sure, George needs to see it on site. He uses the manufacturer software \u2014 Toolkit for C-Bus, System Builder for Dynalite. A general electrician can\u2019t see this without it.', 500);
     track('doctor_diag_diagnosed', { symptom: answers.symptom, system: answers.system });
     await bot('Does that sound like what\u2019s happening with your ' + (answers.symptom || 'system') + (answers.suburb ? ' in ' + answers.suburb : '') + '?', 400);
+    callLink();
     options([
       { text: 'Yes, that sounds right', action: function () { offerBooking(); } },
       { text: 'Not quite \u2014 let me add more', action: function () {
