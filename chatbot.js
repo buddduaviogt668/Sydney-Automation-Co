@@ -188,55 +188,133 @@
   // Female, Microsoft Sonia, Serena, Libby), then any en-GB female
   // voice, then any en-GB voice, then any female English voice.
   var FEMALE_VOICE_NAMES = /google uk english female|sonia|serena|libby|maisie|female/i;
+  var doctorVoice = null;
   function pickDoctorVoice() {
     if (!('speechSynthesis' in window)) return null;
     var voices = [];
     try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { return null; }
-    if (!voices.length) return null;
+    if (!voices.length) return doctorVoice;
     function isEnGB(v) { return (v.lang || '').toLowerCase().indexOf('en-gb') === 0; }
     function isFemale(v) { return FEMALE_VOICE_NAMES.test(v.name || ''); }
     var i, v;
-    for (i = 0; i < voices.length; i++) { v = voices[i]; if (isEnGB(v) && isFemale(v)) return v; }
-    for (i = 0; i < voices.length; i++) { v = voices[i]; if (isEnGB(v)) return v; }
-    for (i = 0; i < voices.length; i++) { v = voices[i]; if ((v.lang || '').toLowerCase().indexOf('en') === 0 && isFemale(v)) return v; }
-    return null;
+    for (i = 0; i < voices.length; i++) { v = voices[i]; if (isEnGB(v) && isFemale(v)) { doctorVoice = v; return v; } }
+    for (i = 0; i < voices.length; i++) { v = voices[i]; if (isEnGB(v)) { doctorVoice = v; return v; } }
+    for (i = 0; i < voices.length; i++) { v = voices[i]; if ((v.lang || '').toLowerCase().indexOf('en') === 0 && isFemale(v)) { doctorVoice = v; return v; } }
+    return doctorVoice;
   }
-  // Voices load asynchronously in some browsers; refresh the pick when
-  // they arrive so the next reply uses the British woman's voice.
+  // Voices load asynchronously (often empty on first call on Android /
+  // Chrome). Cache the pick when they arrive, and retry shortly after
+  // load, so the Doctor does not fall back to a default male/US voice.
   try {
-    if ('speechSynthesis' in window && window.speechSynthesis.addEventListener) {
-      window.speechSynthesis.addEventListener('voiceschanged', function () { pickDoctorVoice(); });
+    if ('speechSynthesis' in window) {
+      if (window.speechSynthesis.addEventListener) {
+        window.speechSynthesis.addEventListener('voiceschanged', function () { pickDoctorVoice(); });
+      }
+      setTimeout(function () { pickDoctorVoice(); }, 600);
     }
   } catch (e) {}
-  function speak(text) {
-    if (!voiceMode || !('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(String(text).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, ''));
-      u.lang = 'en-GB';
-      var voice = pickDoctorVoice();
-      if (voice) u.voice = voice;
-      u.rate = 1;
-      window.speechSynthesis.speak(u);
-    } catch (e) {}
+  function stopSpeaking() {
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
   }
-  function listenOnce(onText, onFail) {
-    if (!SpeechRec) { if (onFail) onFail(); return; }
+  // Speak, and resolve when the voice has finished. Long replies are
+  // split into sentences: Chrome's TTS cuts off long utterances, which
+  // is why the Doctor used to go silent mid-answer. Returns a promise;
+  // callers that do not await it just get fire-and-forget speech.
+  function speak(text) {
+    if (!voiceMode || !('speechSynthesis' in window)) return Promise.resolve();
+    var clean = String(text || '').replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '').trim();
+    if (!clean) return Promise.resolve();
+    var parts = clean.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [clean];
+    var chunks = [];
+    parts.forEach(function (part) {
+      var t = part.trim();
+      while (t.length > 180) {
+        var cut = t.lastIndexOf(' ', 180);
+        if (cut < 40) cut = 180;
+        chunks.push(t.slice(0, cut).trim());
+        t = t.slice(cut).trim();
+      }
+      if (t) chunks.push(t);
+    });
+    return new Promise(function (resolve) {
+      var i = 0;
+      function next() {
+        if (i >= chunks.length) { resolve(); return; }
+        var u;
+        try {
+          stopSpeakingIfFirst();
+          u = new SpeechSynthesisUtterance(chunks[i]);
+          u.lang = 'en-GB';
+          var voice = pickDoctorVoice() || doctorVoice;
+          if (voice) u.voice = voice;
+          u.rate = 0.95;
+          u.pitch = 1.05;
+          var done = false;
+          var finish = function () { if (!done) { done = true; i++; setTimeout(next, 80); } };
+          u.onend = finish;
+          u.onerror = finish;
+          setTimeout(finish, Math.max(3000, chunks[i].length * 120));
+          window.speechSynthesis.speak(u);
+        } catch (e) { resolve(); }
+      }
+      function stopSpeakingIfFirst() { if (i === 0) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
+      next();
+    });
+  }
+  // Listen properly. Old code: lang en-GB, continuous false, interim
+  // false, and onend = fail. So it started while the Doctor was still
+  // speaking, heard its own voice or a pause, fired onend, and fell
+  // straight back to the fault buttons — "says it hears me, then asks
+  // what the faults are". New: listen in en-AU, keep listening through
+  // pauses (continuous + auto-restart), show live interim text, and
+  // only fail after ~20s of no final result or a mic-blocked error.
+  // onInterim(text) is called with live partial speech.
+  function listenOnce(onText, onFail, onInterim) {
+    if (!SpeechRec) { if (onFail) onFail('unsupported'); return; }
+    stopSpeaking();
     var rec;
-    try { rec = new SpeechRec(); } catch (e) { if (onFail) onFail(); return; }
-    rec.lang = 'en-GB';
-    rec.interimResults = false;
-    rec.continuous = false;
+    try { rec = new SpeechRec(); } catch (e) { if (onFail) onFail('unsupported'); return; }
+    rec.lang = 'en-AU';
+    rec.interimResults = true;
+    rec.continuous = true;
+    rec.maxAlternatives = 1;
+    var finalText = '';
     var done = false;
-    rec.onresult = function (ev) {
+    var restarts = 0;
+    var startedAt = Date.now();
+    var finish = function (kind, value) {
       if (done) return; done = true;
-      var t = '';
-      for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript + ' ';
-      onText(t.trim());
+      try { rec.stop(); } catch (e) {}
+      if (kind === 'text') onText(value);
+      else if (onFail) onFail(kind);
     };
-    rec.onerror = function () { if (!done) { done = true; if (onFail) onFail(); } };
-    rec.onend = function () { if (!done) { done = true; if (onFail) onFail(); } };
-    try { rec.start(); } catch (e) { if (onFail) onFail(); }
+    rec.onresult = function (ev) {
+      var interim = '';
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript + ' ';
+        else interim += ev.results[i][0].transcript;
+      }
+      if (onInterim) onInterim((finalText + interim).trim());
+      if (finalText.trim()) {
+        // Wait a beat for the speaker to continue, then take it.
+        clearTimeout(rec._doctorTimer);
+        rec._doctorTimer = setTimeout(function () { finish('text', finalText.trim()); }, 1200);
+      }
+    };
+    rec.onerror = function (ev) {
+      var err = (ev && ev.error) || '';
+      if (err === 'not-allowed' || err === 'service-not-allowed') finish('blocked');
+      else if (err === 'network') finish('network');
+      // 'no-speech' / 'audio-capture': keep listening, onend will restart.
+    };
+    rec.onend = function () {
+      if (done) return;
+      if (finalText.trim()) { finish('text', finalText.trim()); return; }
+      if (Date.now() - startedAt > 20000 || restarts >= 3) { finish('timeout'); return; }
+      restarts++;
+      try { rec.start(); } catch (e) { finish('timeout'); }
+    };
+    try { rec.start(); } catch (e) { if (onFail) onFail('unsupported'); }
   }
   async function bot(text, delay) {
     var typing = document.createElement('div');
@@ -251,7 +329,8 @@
     msg.textContent = text;
     messages.appendChild(msg);
     scrollDown();
-    speak(text);
+    if (voiceMode) await speak(text);
+    else speak(text);
   }
   function user(text) {
     var msg = document.createElement('div');
@@ -308,23 +387,35 @@
       mic.title = 'Push to talk';
       mic.onclick = function () {
         voiceMode = true;
+        stopSpeaking();
         var rec;
         try { rec = new SpeechRec(); } catch (e) { return; }
-        rec.lang = 'en-GB';
+        rec.lang = 'en-AU';
         rec.interimResults = true;
-        rec.continuous = false;
+        rec.continuous = true;
         var finalText = '';
+        var submitTimer = null;
+        var stopMic = function () { mic.classList.remove('listening'); mic.textContent = '\uD83C\uDFA4'; };
         rec.onresult = function (ev) {
           var interim = '';
           for (var i = ev.resultIndex; i < ev.results.length; i++) {
-            if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript;
+            if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript + ' ';
             else interim += ev.results[i][0].transcript;
           }
           input.value = (finalText + interim).trim();
+          if (finalText.trim()) {
+            clearTimeout(submitTimer);
+            submitTimer = setTimeout(function () { try { rec.stop(); } catch (e) {} stopMic(); go(); }, 1200);
+          }
         };
-        rec.onend = function () { mic.classList.remove('listening'); mic.textContent = '\uD83C\uDFA4'; };
-        rec.onerror = function () { mic.classList.remove('listening'); mic.textContent = '\uD83C\uDFA4'; };
-        try { rec.start(); mic.classList.add('listening'); mic.textContent = '\u25CF'; } catch (e) {}
+        rec.onend = function () { stopMic(); };
+        rec.onerror = function (ev) {
+          stopMic();
+          if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) {
+            input.placeholder = 'Mic blocked \u2014 allow the mic in your browser, or type instead';
+          }
+        };
+        try { rec.start(); mic.classList.add('listening'); mic.textContent = '\u25CF'; } catch (e) { stopMic(); }
       };
       row.appendChild(mic);
     }
@@ -621,11 +712,24 @@
 
   // Voice-first entry: tap mic, speak the fault, the Doctor hears it,
   // routes it by keyword, and keeps talking. Typing is the fallback.
-  async function voiceFirst() {
+  // Fix 30 Nov: bot() now waits for its own speech to finish before
+  // listening, so the mic no longer hears the Doctor talking. On a
+  // miss it listens again once instead of dropping straight to the
+  // fault buttons. Any words the visitor says are kept as their
+  // symptom in their own words — not forced into "Something else".
+  async function voiceFirst(attempt) {
+    attempt = attempt || 1;
     voiceMode = true;
     await bot('I\u2019m listening \u2014 take your time, tell me what\u2019s happening with your lights, switches or blinds.', 300);
+    var status = document.createElement('div');
+    status.className = 'sac-muse-msg bot';
+    status.textContent = 'Listening\u2026 speak now.';
+    messages.appendChild(status);
+    scrollDown();
     listenOnce(async function (heard) {
+      status.remove();
       user(heard);
+      answers.freeText = heard;
       var t = heard.toLowerCase();
       if (t.indexOf('dynalite') !== -1) { setDoctor('Dynalite Doctor'); answers.system = 'Signify Dynalite'; dynaliteSymptoms(); return; }
       setDoctor('C-Bus Doctor');
@@ -635,12 +739,25 @@
       else if (t.indexOf('switch') !== -1) answers.symptom = 'Switches not working';
       else if (t.indexOf('by themselves') !== -1 || t.indexOf('turn themselves on') !== -1 || t.indexOf('on their own') !== -1) answers.symptom = 'Lights turning on by themselves';
       else if (t.indexOf('dead') !== -1 || t.indexOf('won\u2019t turn on') !== -1 || t.indexOf('wont turn on') !== -1 || t.indexOf('not working') !== -1) answers.symptom = 'Lights dead / won\u2019t turn on';
-      else answers.symptom = 'Something else';
-      await bot('Thanks \u2014 I heard \u201c' + heard + '\u201d. So that\u2019s ' + answers.symptom + '. That sounds frustrating \u2014 I\u2019ll keep that in mind.', 400);
+      else answers.symptom = heard;
+      await bot('Thanks \u2014 I heard \u201c' + heard + '\u201d. That sounds frustrating \u2014 I\u2019ll keep that in mind.', 400);
       askScope();
-    }, function () {
-      bot('I didn\u2019t catch that \u2014 tap a button below, or type it instead.', 300);
+    }, async function (reason) {
+      status.remove();
+      if (reason === 'blocked') {
+        await bot('Your browser blocked the mic \u2014 tap the mic icon in your address bar to allow it, or type it instead.', 300);
+        cbusSymptoms();
+        return;
+      }
+      if (attempt < 2) {
+        await bot('Sorry, I didn\u2019t catch that \u2014 I\u2019m listening again, go ahead.', 300);
+        voiceFirst(2);
+        return;
+      }
+      await bot('I didn\u2019t catch that \u2014 tap a button below, or type it instead.', 300);
       cbusSymptoms();
+    }, function (interim) {
+      if (interim) status.textContent = 'I hear: \u201c' + interim + '\u201d\u2026';
     });
   }
 
