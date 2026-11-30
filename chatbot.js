@@ -242,7 +242,20 @@
         if (i >= chunks.length) { resolve(); return; }
         var u;
         try {
-          stopSpeakingIfFirst();
+          // Do NOT cancel() then speak() in the same tick: Chrome
+          // drops the new utterance, often after the first word
+          // ("I'm"). Cancel once up front, wait, then speak.
+          if (i === 0) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+            setTimeout(function () { speakChunk(); }, 150);
+            return;
+          }
+          speakChunk();
+        } catch (e) { resolve(); }
+      }
+      function speakChunk() {
+        var u;
+        try {
           u = new SpeechSynthesisUtterance(chunks[i]);
           u.lang = 'en-GB';
           var voice = pickDoctorVoice() || doctorVoice;
@@ -257,7 +270,6 @@
           window.speechSynthesis.speak(u);
         } catch (e) { resolve(); }
       }
-      function stopSpeakingIfFirst() { if (i === 0) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
       next();
     });
   }
@@ -271,13 +283,30 @@
   // onInterim(text) is called with live partial speech.
   function listenOnce(onText, onFail, onInterim) {
     if (!SpeechRec) { if (onFail) onFail('unsupported'); return; }
-    stopSpeaking();
+    // If the Doctor is still speaking, stop it cleanly and wait
+    // 400ms — starting the mic in the same tick as cancel() is
+    // what cut the "I'm listening" line down to just "I'm".
+    var wasSpeaking = false;
+    try { wasSpeaking = window.speechSynthesis && window.speechSynthesis.speaking; } catch (e) {}
+    if (wasSpeaking) stopSpeaking();
+    var listenDelay = wasSpeaking ? 400 : 0;
     var rec;
     try { rec = new SpeechRec(); } catch (e) { if (onFail) onFail('unsupported'); return; }
     rec.lang = 'en-AU';
     rec.interimResults = true;
     rec.continuous = true;
     rec.maxAlternatives = 1;
+    // Help recognition with the names it kept getting wrong: C-Bus,
+    // Dynalite, and Sydney suburbs. Web Speech has no custom
+    // vocabulary, so give it a JSGF grammar of the words that matter.
+    try {
+      var Grammar = window.SpeechGrammarList || window.webkitSpeechGrammarList;
+      if (Grammar) {
+        var grams = new Grammar();
+        grams.addFromString('#JSGF V1.0; grammar doctor; public <fault> = c-bus | dynalite | clipsal | wiser | push | shac | lights | switches | blinds | stuck | dead | menai | sutherland | cronulla | miranda | caringbah | gymea | engadine | kirrawee | jannali | como | oyster bay | illawong | bangor | alfords point | barden ridge | lane cove | clovelly | parramatta | penrith | sydney;', 1);
+        rec.grammars = grams;
+      }
+    } catch (e) {}
     var finalText = '';
     var done = false;
     var restarts = 0;
@@ -289,6 +318,7 @@
       else if (onFail) onFail(kind);
     };
     rec.onresult = function (ev) {
+      clearTimeout(rec._doctorTimer);
       var interim = '';
       for (var i = ev.resultIndex; i < ev.results.length; i++) {
         if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript + ' ';
@@ -298,7 +328,9 @@
       if (finalText.trim()) {
         // Wait a beat for the speaker to continue, then take it.
         clearTimeout(rec._doctorTimer);
-        rec._doctorTimer = setTimeout(function () { finish('text', finalText.trim()); }, 1200);
+        // Wait 2.8s of silence, not 1.2s: a pause between words is
+        // not the end of the sentence. Reset on every new result.
+        rec._doctorTimer = setTimeout(function () { finish('text', finalText.trim()); }, 2800);
       }
     };
     rec.onerror = function (ev) {
@@ -314,8 +346,13 @@
       restarts++;
       try { rec.start(); } catch (e) { finish('timeout'); }
     };
-    try { rec.start(); } catch (e) { if (onFail) onFail('unsupported'); }
+    if (listenDelay) setTimeout(function () { try { rec.start(); } catch (e) { if (onFail) onFail('unsupported'); } }, listenDelay);
+    else { try { rec.start(); } catch (e) { if (onFail) onFail('unsupported'); } }
   }
+  // Text-only virtual assistant, 30 Nov: push-to-talk kept failing
+  // (cut off at "I'm", wrong names, jumping ahead), so voice is off.
+  // No TTS, no mic - visitors type, the Doctor replies in text.
+  var TEXT_ONLY = true;
   async function bot(text, delay) {
     var typing = document.createElement('div');
     typing.className = 'sac-muse-typing';
@@ -329,8 +366,7 @@
     msg.textContent = text;
     messages.appendChild(msg);
     scrollDown();
-    if (voiceMode) await speak(text);
-    else speak(text);
+    if (!TEXT_ONLY) { if (voiceMode) await speak(text); else speak(text); }
   }
   function user(text) {
     var msg = document.createElement('div');
@@ -378,7 +414,7 @@
     // Web Speech API (Chrome/Edge/Safari) \u2014 no recording, no upload.
     // Hidden automatically when the browser has no speech recognition.
     // Using the mic turns voice mode on, so the Doctor reads replies aloud.
-    if (SpeechRec) {
+    if (SpeechRec && !TEXT_ONLY) {
       var mic = document.createElement('button');
       mic.type = 'button';
       mic.className = 'sac-muse-mic';
@@ -405,7 +441,7 @@
           input.value = (finalText + interim).trim();
           if (finalText.trim()) {
             clearTimeout(submitTimer);
-            submitTimer = setTimeout(function () { try { rec.stop(); } catch (e) {} stopMic(); go(); }, 1200);
+            submitTimer = setTimeout(function () { try { rec.stop(); } catch (e) {} stopMic(); go(); }, 2500);
           }
         };
         rec.onend = function () { stopMic(); };
@@ -692,21 +728,13 @@
       cbusSymptoms();
       return;
     }
-    await bot('Hi, welcome \u2014 I\u2019m the C-Bus Doctor. Sorry something\u2019s playing up at your place; I\u2019m here to help, and I\u2019ll listen properly. Is it a C-Bus system or a Dynalite system?');
-    await bot('Ask C-Bus Doctor \u2014 push to talk. Tap the mic and tell me what\u2019s happening, or just type. I\u2019ll read my answers aloud in a British voice once you\u2019ve talked.', 400);
-    if (SpeechRec) {
-      options([
-        { text: '\uD83C\uDFA4 Push to talk \u2014 speak it', action: function () { voiceFirst(); } },
-        { text: 'C-Bus', action: function () { setDoctor('C-Bus Doctor'); answers.system = 'Clipsal C-Bus'; cbusSymptoms(); } },
-        { text: 'Dynalite', action: function () { setDoctor('Dynalite Doctor'); answers.system = 'Signify Dynalite'; dynaliteSymptoms(); } },
-        { text: 'Not sure', action: function () { setDoctor('C-Bus / Dynalite Doctor'); answers.system = 'Not sure'; genericSymptoms(); } }
-      ]);
-      return;
-    }
+    await bot('Hi, welcome \u2014 I\u2019m the C-Bus Doctor, your virtual assistant for C-Bus and Dynalite faults. Sorry something\u2019s playing up at your place; I\u2019m here to help. Is it a C-Bus system or a Dynalite system?');
+    await bot('Type what\u2019s happening in your own words, or tap a button below \u2014 I\u2019ll ask a few quick questions, tell you the likely cause, and I can book George in for a visit.', 400);
     options([
       { text: 'C-Bus', action: function () { setDoctor('C-Bus Doctor'); answers.system = 'Clipsal C-Bus'; cbusSymptoms(); } },
       { text: 'Dynalite', action: function () { setDoctor('Dynalite Doctor'); answers.system = 'Signify Dynalite'; dynaliteSymptoms(); } },
-      { text: 'Not sure', action: function () { setDoctor('C-Bus / Dynalite Doctor'); answers.system = 'Not sure'; genericSymptoms(); } }
+      { text: 'Not sure', action: function () { setDoctor('C-Bus / Dynalite Doctor'); answers.system = 'Not sure'; genericSymptoms(); } },
+      { text: 'Type it in my own words', action: function () { freeText('Type what\u2019s happening with your lights, switches or blinds\u2026', 'Send', function (v) { answers.freeText = v; answers.system = 'Clipsal C-Bus'; setDoctor('C-Bus Doctor'); answers.symptom = v; askScope(); }); } }
     ]);
   }
 
@@ -740,8 +768,13 @@
       else if (t.indexOf('by themselves') !== -1 || t.indexOf('turn themselves on') !== -1 || t.indexOf('on their own') !== -1) answers.symptom = 'Lights turning on by themselves';
       else if (t.indexOf('dead') !== -1 || t.indexOf('won\u2019t turn on') !== -1 || t.indexOf('wont turn on') !== -1 || t.indexOf('not working') !== -1) answers.symptom = 'Lights dead / won\u2019t turn on';
       else answers.symptom = heard;
-      await bot('Thanks \u2014 I heard \u201c' + heard + '\u201d. That sounds frustrating \u2014 I\u2019ll keep that in mind.', 400);
-      askScope();
+      await bot('Thanks \u2014 I heard \u201c' + heard + '\u201d. Did I get that right?', 400);
+      options([
+        { text: 'Yes, that\u2019s right', action: function () { askScope(); } },
+        { text: 'No \u2014 let me say it again', action: function () { voiceFirst(1); } },
+        { text: 'Let me type it', action: function () { cbusSymptoms(); } }
+      ]);
+      return;
     }, async function (reason) {
       status.remove();
       if (reason === 'blocked') {
