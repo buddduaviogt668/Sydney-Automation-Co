@@ -242,7 +242,20 @@
         if (i >= chunks.length) { resolve(); return; }
         var u;
         try {
-          stopSpeakingIfFirst();
+          // Do NOT cancel() then speak() in the same tick: Chrome
+          // drops the new utterance, often after the first word
+          // ("I'm"). Cancel once up front, wait, then speak.
+          if (i === 0) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+            setTimeout(function () { speakChunk(); }, 150);
+            return;
+          }
+          speakChunk();
+        } catch (e) { resolve(); }
+      }
+      function speakChunk() {
+        var u;
+        try {
           u = new SpeechSynthesisUtterance(chunks[i]);
           u.lang = 'en-GB';
           var voice = pickDoctorVoice() || doctorVoice;
@@ -257,7 +270,6 @@
           window.speechSynthesis.speak(u);
         } catch (e) { resolve(); }
       }
-      function stopSpeakingIfFirst() { if (i === 0) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
       next();
     });
   }
@@ -271,7 +283,13 @@
   // onInterim(text) is called with live partial speech.
   function listenOnce(onText, onFail, onInterim) {
     if (!SpeechRec) { if (onFail) onFail('unsupported'); return; }
-    stopSpeaking();
+    // If the Doctor is still speaking, stop it cleanly and wait
+    // 400ms — starting the mic in the same tick as cancel() is
+    // what cut the "I'm listening" line down to just "I'm".
+    var wasSpeaking = false;
+    try { wasSpeaking = window.speechSynthesis && window.speechSynthesis.speaking; } catch (e) {}
+    if (wasSpeaking) stopSpeaking();
+    var listenDelay = wasSpeaking ? 400 : 0;
     var rec;
     try { rec = new SpeechRec(); } catch (e) { if (onFail) onFail('unsupported'); return; }
     rec.lang = 'en-AU';
@@ -328,7 +346,8 @@
       restarts++;
       try { rec.start(); } catch (e) { finish('timeout'); }
     };
-    try { rec.start(); } catch (e) { if (onFail) onFail('unsupported'); }
+    if (listenDelay) setTimeout(function () { try { rec.start(); } catch (e) { if (onFail) onFail('unsupported'); } }, listenDelay);
+    else { try { rec.start(); } catch (e) { if (onFail) onFail('unsupported'); } }
   }
   async function bot(text, delay) {
     var typing = document.createElement('div');
