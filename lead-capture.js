@@ -7,9 +7,9 @@
   css.textContent = `
     #sac-lead-trigger{display:inline-flex;align-items:center;justify-content:center;background:#f07020;color:#fff;border:0;border-radius:8px;padding:13px 18px;font:800 15px 'Barlow',sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.2);cursor:pointer;transition:transform .2s,background .2s;margin:10px 8px 0 0;vertical-align:middle}
     #sac-lead-trigger:hover{background:#ff8533;transform:translateY(-1px)}
-    #sac-lead-backdrop{position:fixed;inset:0;background:rgba(4,15,35,.68);z-index:1000;display:none}
+    #sac-lead-backdrop{position:fixed;inset:0;background:rgba(4,15,35,.68);z-index:10050;display:none}
     #sac-lead-backdrop.open{display:block}
-    #sac-lead-panel{position:fixed;right:0;top:0;height:100%;width:min(500px,100%);background:#0e1f3d;color:#f0f4ff;z-index:1001;transform:translateX(100%);transition:transform .25s ease;overflow:auto;padding:28px 24px 40px;box-shadow:-12px 0 36px rgba(0,0,0,.3);font-family:'Barlow',sans-serif}
+    #sac-lead-panel{position:fixed;right:0;top:0;height:100%;width:min(500px,100%);background:#0e1f3d;color:#f0f4ff;z-index:10051;transform:translateX(100%);transition:transform .25s ease;overflow:auto;padding:28px 24px 40px;box-shadow:-12px 0 36px rgba(0,0,0,.3);font-family:'Barlow',sans-serif}
     #sac-lead-backdrop.open #sac-lead-panel{transform:translateX(0)}
     .sac-lead-close{float:right;background:transparent;border:0;color:#a8c0e0;font-size:30px;line-height:1;cursor:pointer}
     .sac-lead-kicker{display:inline-block;color:#f07020;font-weight:800;letter-spacing:1px;text-transform:uppercase;font-size:12px;margin:8px 0 8px}
@@ -144,24 +144,21 @@
     }
   });
   /* ===== SITEWIDE LEAD POPUP (moved from PR #21 homepage-only popup) =====
-     Centred lead-capture popup on every page that loads lead-capture.js.
-     Shows once per visitor: 8 seconds after load, or on desktop exit intent
-     (mouse leaves the top of the viewport), whichever comes first.
-     Closed/dismissed or submitted visitors are not shown it again for 30 days
-     (localStorage sacHomePopupV1 — same key as PR #21, so a visitor who saw
-     the homepage popup is not shown it again on another page).
-     Submits to the SAME /api/leads endpoint as the existing forms, same
-     payload shape, path 'sitewide-popup'. No new backend.
-     Guard: if a page already contains #sac-home-popup (e.g. PR #21's inline
-     homepage popup, if that PR merges first), this does nothing — no double popup. */
-  if (!document.getElementById('sac-home-popup')) {
+     NO POPUP ON MOBILE (George, 30 Nov 2026): the popup did not work on
+     phones — form could not be filled, the X could not be tapped and the
+     dropdown did not open — so it is disabled entirely below 768px.
+     Desktop keeps it, with a larger 44px close button that sits above the
+     C-Bus Doctor widget (z-index 9999) so nothing can cover it, and no
+     auto-focus (which popped the keyboard and pushed the popup off-screen). */
+  var sacIsMobilePopup = (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) || window.innerWidth < 768;
+  if (!document.getElementById('sac-home-popup') && !sacIsMobilePopup) {
     var sacPopupKey = 'sacHomePopupV1';
     var sacPopupThirtyDays = 30 * 24 * 60 * 60 * 1000;
     var sacPopupWrap = document.createElement('div');
     sacPopupWrap.innerHTML = `
-    <div id="sac-home-popup" role="dialog" aria-modal="true" aria-labelledby="sac-home-popup-title" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:1200;align-items:center;justify-content:center;padding:16px;background:rgba(4,15,35,0.72);">
+    <div id="sac-home-popup" role="dialog" aria-modal="true" aria-labelledby="sac-home-popup-title" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:10050;align-items:center;justify-content:center;padding:16px;background:rgba(4,15,35,0.72);">
       <div style="position:relative;width:100%;max-width:460px;max-height:92vh;overflow:auto;background:#0e1f3d;color:#f0f4ff;border:1px solid #2a4a80;border-radius:18px;padding:28px 24px 24px;box-shadow:0 24px 60px rgba(0,0,0,0.5);font-family:'Barlow',sans-serif;">
-        <button id="sac-home-popup-close" type="button" aria-label="Close" style="position:absolute;top:10px;right:14px;background:transparent;border:0;color:#a8c0e0;font-size:30px;line-height:1;cursor:pointer;">&times;</button>
+        <button id="sac-home-popup-close" type="button" aria-label="Close" style="position:absolute;top:6px;right:6px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:#a8c0e0;font-size:30px;line-height:1;cursor:pointer;touch-action:manipulation;z-index:2;">&times;</button>
         <div style="display:inline-block;background:rgba(240,112,32,0.12);border:1px solid rgba(240,112,32,0.4);border-radius:50px;padding:6px 16px;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#f07020;margin-bottom:12px;">Free C-Bus Health Check</div>
         <h2 id="sac-home-popup-title" style="font-family:'Barlow Condensed',sans-serif;font-size:clamp(26px,5vw,32px);font-weight:900;color:#fff;margin:0 32px 8px 0;line-height:1.15;">Not sure what's wrong with your C-Bus?</h2>
         <p style="color:#a8c0e0;font-size:15px;line-height:1.6;margin:0 0 16px;">Leave your details and George will call you back — or grab a free brochure while you're here.</p>
@@ -194,9 +191,9 @@
       var sacPopupShown = false;
       var sacPopupShow = function (source) {
         if (sacPopupShown) return; sacPopupShown = true;
+        if (window.innerWidth < 768) return;
         sacPopup.style.display = 'flex'; sacPopup.setAttribute('aria-hidden', 'false');
         track('lead_popup_shown', {source: source, page_location: location.pathname});
-        var sacPopupName = document.getElementById('sac-popup-name'); if (sacPopupName) sacPopupName.focus();
       };
       var sacPopupHide = function () { sacPopup.style.display = 'none'; sacPopup.setAttribute('aria-hidden', 'true'); try { localStorage.setItem(sacPopupKey, String(Date.now())); } catch (e) {} };
       setTimeout(function () { sacPopupShow('timer_8s'); }, 8000);
