@@ -278,6 +278,17 @@
     rec.interimResults = true;
     rec.continuous = true;
     rec.maxAlternatives = 1;
+    // Help recognition with the names it kept getting wrong: C-Bus,
+    // Dynalite, and Sydney suburbs. Web Speech has no custom
+    // vocabulary, so give it a JSGF grammar of the words that matter.
+    try {
+      var Grammar = window.SpeechGrammarList || window.webkitSpeechGrammarList;
+      if (Grammar) {
+        var grams = new Grammar();
+        grams.addFromString('#JSGF V1.0; grammar doctor; public <fault> = c-bus | dynalite | clipsal | wiser | push | shac | lights | switches | blinds | stuck | dead | menai | sutherland | cronulla | miranda | caringbah | gymea | engadine | kirrawee | jannali | como | oyster bay | illawong | bangor | alfords point | barden ridge | lane cove | clovelly | parramatta | penrith | sydney;', 1);
+        rec.grammars = grams;
+      }
+    } catch (e) {}
     var finalText = '';
     var done = false;
     var restarts = 0;
@@ -289,6 +300,7 @@
       else if (onFail) onFail(kind);
     };
     rec.onresult = function (ev) {
+      clearTimeout(rec._doctorTimer);
       var interim = '';
       for (var i = ev.resultIndex; i < ev.results.length; i++) {
         if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript + ' ';
@@ -298,7 +310,9 @@
       if (finalText.trim()) {
         // Wait a beat for the speaker to continue, then take it.
         clearTimeout(rec._doctorTimer);
-        rec._doctorTimer = setTimeout(function () { finish('text', finalText.trim()); }, 1200);
+        // Wait 2.8s of silence, not 1.2s: a pause between words is
+        // not the end of the sentence. Reset on every new result.
+        rec._doctorTimer = setTimeout(function () { finish('text', finalText.trim()); }, 2800);
       }
     };
     rec.onerror = function (ev) {
@@ -405,7 +419,7 @@
           input.value = (finalText + interim).trim();
           if (finalText.trim()) {
             clearTimeout(submitTimer);
-            submitTimer = setTimeout(function () { try { rec.stop(); } catch (e) {} stopMic(); go(); }, 1200);
+            submitTimer = setTimeout(function () { try { rec.stop(); } catch (e) {} stopMic(); go(); }, 2500);
           }
         };
         rec.onend = function () { stopMic(); };
@@ -740,8 +754,13 @@
       else if (t.indexOf('by themselves') !== -1 || t.indexOf('turn themselves on') !== -1 || t.indexOf('on their own') !== -1) answers.symptom = 'Lights turning on by themselves';
       else if (t.indexOf('dead') !== -1 || t.indexOf('won\u2019t turn on') !== -1 || t.indexOf('wont turn on') !== -1 || t.indexOf('not working') !== -1) answers.symptom = 'Lights dead / won\u2019t turn on';
       else answers.symptom = heard;
-      await bot('Thanks \u2014 I heard \u201c' + heard + '\u201d. That sounds frustrating \u2014 I\u2019ll keep that in mind.', 400);
-      askScope();
+      await bot('Thanks \u2014 I heard \u201c' + heard + '\u201d. Did I get that right?', 400);
+      options([
+        { text: 'Yes, that\u2019s right', action: function () { askScope(); } },
+        { text: 'No \u2014 let me say it again', action: function () { voiceFirst(1); } },
+        { text: 'Let me type it', action: function () { cbusSymptoms(); } }
+      ]);
+      return;
     }, async function (reason) {
       status.remove();
       if (reason === 'blocked') {
