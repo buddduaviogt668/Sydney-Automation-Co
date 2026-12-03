@@ -21,6 +21,7 @@
     var label = textOf(link).toLowerCase();
 
     if (href.indexOf('tel:') === 0) return { name: 'phone_click', type: 'phone' };
+    if (href.indexOf('sms:') === 0) return { name: 'sms_click', type: 'sms' };
     if (href.indexOf('mailto:') === 0) return { name: 'email_click', type: 'email' };
     if (href.indexOf('wa.me') !== -1 || href.indexOf('whatsapp') !== -1) return { name: 'whatsapp_click', type: 'whatsapp' };
     if (href === '/book-service' || label.indexOf('book') !== -1 || label.indexOf('technician') !== -1) return { name: 'booking_click', type: 'booking' };

@@ -263,6 +263,17 @@
     messages.appendChild(a);
     scrollDown();
   }
+  function photoLink() {
+    var a = document.createElement('a');
+    a.className = 'sac-muse-opt';
+    a.style.textAlign = 'center';
+    a.style.textDecoration = 'none';
+    a.style.display = 'block';
+    a.href = 'sms:+61422469739?body=' + encodeURIComponent('Hi George, here is a photo of my C-Bus/Dynalite switchboard (' + (answers.suburb || 'Sydney') + '):');
+    a.textContent = '\uD83D\uDCF7 Text George a switchboard photo';
+    messages.appendChild(a);
+    scrollDown();
+  }
   function reviewLink() {
     var a = document.createElement('a');
     a.className = 'sac-muse-call';
@@ -1043,8 +1054,9 @@
       } else {
         await bot('Done \u2014 thanks' + (answers.name ? ', ' + answers.name : '') + '. George has your full diagnostic notes and preferred window (' + (answers.window || '') + '). He\u2019ll call you back within 2 business hours to confirm the exact time.', 340);
       }
-      await bot('If it\u2019s urgent, don\u2019t wait \u2014 call him directly.', 240);
+      await bot('If it\u2019s urgent, don\u2019t wait \u2014 call him directly, or text a photo of your switchboard so he can see the modules before driving out.', 240);
       callLink();
+      photoLink();
       await bot('After your visit, if you\u2019re happy with George\u2019s work, a quick Google review really helps other Sydney homeowners find him.', 300);
       reviewLink();
       restartOption();

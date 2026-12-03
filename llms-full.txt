@@ -35,7 +35,7 @@ High-end AV integrators frequently refuse to repair legacy C-Bus or Dynalite ins
 - **Network Burden:** Exactly one network burden (software or hardware 7.6kΩ resistor + 0.1µF capacitor) must be active per C-Bus physical subnet. Multiple active burdens attenuate signals, causing sluggish button responses; zero burdens result in high reflections and dropped packets.
 - **Clock Generation:** Minimum of one and maximum of three units must generate system clock pulses.
 - **Key Modules Serviced & Stocked:**
-  - Relays: L5512RVF (12-channel 10A leading-edge/voltage-free), 5508RVF, 5504RVF (4-channel 20A inductive).
+  - Relays: 5508RVF (8-channel), 5504RVF (4-channel 20A inductive).
   - Dimmers: 5508D1A (8-channel 1A leading edge), 5504D2A (4-channel universal 2.5A), 5504TD (trailing edge for LED loads).
   - Power Supplies: 5500PS (standalone 350mA 30V DC DIN rail unit).
   - Automation Controllers: 5500AC2 (SpaceLogic Application Controller, our preferred option), 5500NAC2 (SpaceLogic Network Automation Controller), 5500CN2 (Ethernet Network Interface), 5500PC (RS232 PC interface).
@@ -66,7 +66,7 @@ High-end AV integrators frequently refuse to repair legacy C-Bus or Dynalite ins
 ### Symptom 2: Lights Stuck Permanently ON or Permanently OFF
 - **Cause:** Relay contacts welded shut by inrush current from capacitive LED driver power supplies, or triac short-circuit in leading-edge dimmers.
 - **Diagnostic Method:** Isolate channel output, measure continuity across relay terminals with unit unpowered.
-- **Resolution:** Replace legacy relay module with high-inrush rated SpaceLogic L5512RVF series designed for modern LED power supplies.
+- **Resolution:** Replace legacy relay module with current SpaceLogic DIN-rail relay modules rated for modern LED power supplies.
 
 ### Symptom 3: Ghost Switching (Lights Turning On/Off at Random Times)
 - **Cause:** Corrupt schedule stored in battery-backed clock interface, floating line interference, bad earth loop, or stray group address logic.

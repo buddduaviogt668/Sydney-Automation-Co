@@ -28,6 +28,9 @@
     .sac-lead-field textarea{min-height:92px;resize:vertical}
     .sac-lead-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.sac-lead-submit{background:#f07020;color:#fff;border:0;border-radius:8px;padding:13px 18px;font-weight:800;cursor:pointer}.sac-lead-submit[disabled]{opacity:.6;cursor:wait}
     .sac-lead-alt{display:inline-flex;align-items:center;color:#f0f4ff;border:1px solid #2a4a80;border-radius:8px;padding:12px 15px;text-decoration:none;font-weight:700}
+    .sac-lead-photo-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .sac-lead-photo-btn{flex:1 1 160px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.05);color:#f0f4ff;border:1px solid #2a4a80;border-radius:8px;padding:10px 12px;text-decoration:none;font-size:13.5px;font-weight:700;touch-action:manipulation}
+    .sac-lead-photo-btn:hover{border-color:#f07020;background:rgba(240,112,32,.12)}
     .sac-lead-back{background:none;border:0;color:#a8c0e0;text-decoration:underline;padding:0;cursor:pointer;font:600 14px 'Barlow',sans-serif;margin-bottom:16px}
     .sac-lead-note{font-size:12px!important;margin-top:14px!important;color:#8fa8cb!important}.sac-lead-success{background:#132647;border:1px solid #2a4a80;border-radius:10px;padding:18px;margin-top:16px}.sac-lead-error{color:#ffbf9d!important;background:rgba(240,112,32,.12);border:1px solid rgba(240,112,32,.35);border-radius:8px;padding:12px;margin-top:12px;font-size:14px!important}
     .sac-lead-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
@@ -53,6 +56,10 @@
             <button class="sac-path" type="button" data-path="smart_home"><span class="sac-path-icon">⌘</span><span><strong>Premium Smart Home Package</strong><span>C-Bus or Dynalite planning for a new or existing home.</span></span></button>
           </div>
           <p class="sac-lead-note">Urgent faults are best handled by phone: <a href="tel:+61422469739" style="color:#fff;font-weight:800">0422 469 739</a>.</p>
+          <div class="sac-lead-photo-bar">
+            <a class="sac-lead-photo-btn" href="sms:+61422469739?body=Hi%20George%2C%20here%20is%20a%20photo%20of%20my%20C-Bus%2FDynalite%20switchboard%3A">📷 Text Board Photo</a>
+            <a class="sac-lead-photo-btn" href="https://wa.me/61422469739?text=Hi%20George%2C%20here%20is%20a%20photo%20of%20my%20C-Bus%2FDynalite%20switchboard%3A" target="_blank" rel="noopener">💬 WhatsApp Photo</a>
+          </div>
         </div>
         <div id="sac-lead-form-step" class="sac-lead-step">
           <button id="sac-lead-back" class="sac-lead-back" type="button">← Choose a different path</button>
@@ -68,9 +75,15 @@
               <div class="sac-lead-field full"><label for="sac-lead-system">System or platform</label><select id="sac-lead-system" name="system"><option value="">Choose if known</option><option>Clipsal C-Bus</option><option>Signify Dynalite</option><option>RAPIX / DALI</option><option>KNX</option><option>BMS / building management</option><option>Industrial / PLC</option><option>Not sure</option></select></div>
               <div class="sac-lead-field"><label for="sac-lead-urgency">Timing</label><select id="sac-lead-urgency" name="urgency"><option value="">When do you need help?</option><option>System currently down</option><option>This week</option><option>Planning / quote</option><option>Not sure</option></select></div>
               <div class="sac-lead-field"><label for="sac-lead-contact">Preferred contact</label><select id="sac-lead-contact" name="contactPreference"><option value="">Choose one</option><option>Phone call</option><option>Email</option><option>Either</option></select></div>
+              <div class="sac-lead-field"><label for="sac-lead-role">You are a</label><select id="sac-lead-role" name="role"><option value="">Choose one</option><option>Homeowner</option><option>Strata / Building Manager</option><option>Electrician / Trade Partner</option><option>Business / Commercial</option><option>Pre-purchase buyer</option></select></div>
+              <div class="sac-lead-field"><label for="sac-lead-callback">Best time to call</label><select id="sac-lead-callback" name="callbackWindow"><option value="">Anytime</option><option>ASAP (urgent)</option><option>Morning (8am–12pm)</option><option>Afternoon (12–5pm)</option></select></div>
               <div class="sac-lead-field full"><label for="sac-lead-message">Briefly describe the issue or project</label><textarea id="sac-lead-message" name="message" placeholder="What is happening, what platform is involved and what outcome do you need?"></textarea></div>
             </div>
             <div class="sac-lead-actions"><button class="sac-lead-submit" type="submit">Request next step</button><a class="sac-lead-alt" href="tel:+61422469739">Call 0422 469 739</a></div>
+            <div class="sac-lead-photo-bar">
+              <a class="sac-lead-photo-btn" href="sms:+61422469739?body=Hi%20George%2C%20here%20is%20a%20photo%20of%20my%20C-Bus%2FDynalite%20switchboard%3A">📷 Text Switchboard Photo</a>
+              <a class="sac-lead-photo-btn" href="https://wa.me/61422469739?text=Hi%20George%2C%20here%20is%20a%20photo%20of%20my%20C-Bus%2FDynalite%20switchboard%3A" target="_blank" rel="noopener">💬 WhatsApp Photo</a>
+            </div>
             <p class="sac-lead-note">Your details are sent securely to Sydney Automation Co. and used only to respond to this enquiry. Urgent Sydney faults are best handled by phone.</p>
             <div id="sac-lead-result" aria-live="polite"></div>
           </form>
@@ -126,18 +139,78 @@
   Array.prototype.forEach.call(choice.querySelectorAll('[data-path]'), function(button){ button.addEventListener('click', function(){ showForm(button.getAttribute('data-path'), false); }); });
   document.getElementById('sac-lead-back').addEventListener('click', function(){ formStep.classList.remove('active'); choice.classList.add('active'); title.textContent = 'What do you need help with?'; intro.textContent = 'Choose the closest path and we’ll ask only for the details needed to direct you to the fastest useful next step.'; });
   restoreDraft();
+  async function sendLeadReliable(data) {
+    if (!data.submissionId) {
+      data.submissionId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2);
+    }
+    var lastErr = null;
+    try {
+      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 25000) : null;
+      var r = await fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: ctrl ? ctrl.signal : undefined });
+      if (timer) clearTimeout(timer);
+      var p = await r.json().catch(function () { return {}; });
+      if (r.ok && p.ok && p.id && p.provider !== 'fallback') return p;
+      lastErr = new Error(p.error || 'submission_failed');
+    } catch (err) { lastErr = err; }
+    var fsFields = {
+      name: data.name || '', phone: data.phone || '', email: data.email || '',
+      location: data.location || '', path: data.path || 'website',
+      contactPreference: data.contactPreference || '', system: data.system || '',
+      urgency: data.urgency || '', service: data.service || '',
+      message: data.message || '', sourcePage: data.sourcePage || location.href,
+      submissionId: data.submissionId,
+      _subject: 'SAC lead — ' + (data.path || 'website') + ' — ' + (data.name || data.email || 'Enquiry'),
+      _template: 'table', _captcha: 'false', _honey: data.website || ''
+    };
+    try {
+      var fr = await fetch('https://formsubmit.co/ajax/service@sydneyautomationco.com.au', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(fsFields) });
+      var fp = await fr.json().catch(function () { return {}; });
+      if (fr.ok && String(fp.success) === 'true') return { ok: true, provider: 'formsubmit-ajax' };
+      lastErr = new Error(fp.message || 'formsubmit_failed');
+    } catch (err) { lastErr = err; }
+    try {
+      await new Promise(function (resolve) {
+        var done = false;
+        var finish = function () { if (!done) { done = true; resolve(); } };
+        var frame = document.createElement('iframe');
+        frame.name = 'sac-lead-iframe-' + Date.now();
+        frame.style.display = 'none';
+        frame.onload = finish;
+        document.body.appendChild(frame);
+        var f = document.createElement('form');
+        f.method = 'POST';
+        f.action = 'https://formsubmit.co/service@sydneyautomationco.com.au';
+        f.target = frame.name;
+        Object.keys(fsFields).forEach(function (k) {
+          var inp = document.createElement('input');
+          inp.type = 'hidden'; inp.name = k; inp.value = fsFields[k];
+          f.appendChild(inp);
+        });
+        document.body.appendChild(f);
+        f.submit();
+        setTimeout(finish, 4000);
+      });
+      return { ok: true, provider: 'formsubmit-iframe' };
+    } catch (err) {
+      throw lastErr || err;
+    }
+  }
+  window.__sacSendLead = sendLeadReliable;
+
   form.addEventListener('submit', async function(e){
     e.preventDefault();
     var submit = form.querySelector('.sac-lead-submit');
     var data = {};
     Array.prototype.forEach.call(form.elements, function(el){ if(el.name) data[el.name] = el.value.trim(); });
     if(!data.phone && !data.email){ result.innerHTML = '<p class="sac-lead-error">Please provide a phone number or email so George can respond.</p>'; return; }
+    var extraNotes = [];
+    if (data.role) extraNotes.push('Role: ' + data.role);
+    if (data.callbackWindow) extraNotes.push('Best time to call: ' + data.callbackWindow);
+    if (extraNotes.length) data.message = (data.message ? data.message + '\n\n' : '') + extraNotes.join('\n');
     submit.disabled = true; submit.textContent = 'Sending securely…'; result.innerHTML = ''; track('lead_form_started', {lead_path:data.path, page_location:location.pathname});
     try {
-      var submissionId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2);
-      var response = await fetch('/api/leads', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.assign(data, {sourcePage: location.href, submissionId: submissionId}))});
-      var payload = await response.json().catch(function(){ return {}; });
-      if(!response.ok || !payload.ok) throw new Error(payload.error || 'submission_failed');
+      await sendLeadReliable(Object.assign(data, {sourcePage: location.href}));
       try { localStorage.removeItem(storageKey); } catch(err) {}
       track('generate_lead', {lead_path:data.path, event_label:pathLabels[data.path] || data.path, page_location:location.pathname});
       result.innerHTML = '<div class="sac-lead-success"><strong>Details received.</strong><br>George will review your enquiry and respond with the most useful next step. If the matter is urgent, call <a href="tel:+61422469739" style="color:#fff;font-weight:800">0422 469 739</a>.</div>';
@@ -227,9 +300,7 @@
         };
         sacBtn.disabled = true; sacBtn.textContent = 'Sending...'; sacResult.innerHTML = '';
         try {
-          var sacR = await fetch('/api/leads', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(sacData)});
-          var sacP = await sacR.json().catch(function () { return {}; });
-          if (!sacR.ok || !sacP.ok || !sacP.id || sacP.provider === 'fallback') throw new Error(sacP.error || 'submission_failed');
+          await sendLeadReliable(sacData);
           track('generate_lead', {lead_path: 'sitewide-popup', system: sacData.system});
           try { localStorage.setItem(sacPopupKey, String(Date.now())); } catch (err) {}
           sacResult.innerHTML = '<p style="color:#b7f7ce;font-weight:700;">&#10003; Details received! George will call you back within 2 business hours. For urgent faults, call <a href="tel:0422469739" style="color:#fff;">0422 469 739</a>.</p>';

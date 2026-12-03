@@ -444,6 +444,7 @@ nav{position:fixed;top:40px;left:0;right:0;z-index:1150;background:rgba(14,31,61
           <div><textarea id="bq-message" placeholder="Describe your system and the issue. Include error lights, model numbers, or previous work done." rows="5" style="width:100%;padding:12px 16px;background:#0e1f3d;border:1px solid #2a4a80;border-radius:10px;color:#f0f4ff;font-size:15px;font-family:Barlow,sans-serif;outline:none;resize:vertical"></textarea></div>
           <div id="bq-result" role="status" style="min-height:20px"></div>
           <button id="bq-submit" class="btn btn-primary" type="submit" style="font-size:16px;padding:16px 32px;background:#f07020;color:#fff;border:none;border-radius:10px;font-weight:800;cursor:pointer">Send Quote Request</button>
+          <p style="font-size:13px;color:#a8c0e0;margin:4px 0 0;text-align:center;">Have a photo of your switchboard or flashing switch? <a href="sms:+61422469739?body=Hi%20George%2C%20here%20is%20a%20photo%20of%20my%20switchboard%3A" style="color:#f07020;font-weight:700;">Text it to 0422 469 739</a> or <a href="https://wa.me/61422469739?text=Hi%20George%2C%20here%20is%20a%20photo%20of%20my%20switchboard%3A" target="_blank" rel="noopener" style="color:#25d366;font-weight:700;">WhatsApp George</a>.</p>
         </form>
         <script>
         document.getElementById('bookQuoteForm').addEventListener('submit', async function(event){
@@ -452,7 +453,22 @@ nav{position:fixed;top:40px;left:0;right:0;z-index:1150;background:rgba(14,31,61
           var data = {path:'booking', name:document.getElementById('bq-name').value.trim(), phone:document.getElementById('bq-phone').value.trim(), email:document.getElementById('bq-email').value.trim(), location:document.getElementById('bq-suburb').value.trim(), system:document.getElementById('bq-system').value, service:document.getElementById('bq-service').value, urgency:document.getElementById('bq-urgency').value, message:document.getElementById('bq-message').value.trim(), contactPreference:'Phone call', sourcePage:location.href};
           if(!data.phone && !data.email){ result.innerHTML='<p style="color:#ffb4a5">Please provide a phone number or email.</p>'; return; }
           button.disabled=true; button.textContent='Sending securely…'; result.textContent='';
-          try { var response=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); var payload=await response.json().catch(function(){return {};}); if(!response.ok||!payload.ok) throw new Error(payload.error||'submission_failed'); if(typeof window.gtag==='function') window.gtag('event','generate_lead',{lead_path:'booking',system:data.system,service:data.service,urgency:data.urgency}); result.innerHTML='<p style="color:#b7f7ce"><strong>Details received.</strong> George will review the system and get back to you. For urgent faults, call <a href="tel:0422469739" style="color:#fff;font-weight:800">0422 469 739</a>. You can also <a href="/pay-online" style="color:#fff;font-weight:800">pay your invoice online</a>.</p>'; form.reset(); button.textContent='Sent'; } catch(error) { if(typeof window.gtag==='function') window.gtag('event','lead_form_error',{lead_path:'booking',error:String(error.message||error)}); result.innerHTML='<p style="color:#ffb4a5">We could not send this just now. Please call <a href="tel:0422469739" style="color:#fff;font-weight:800">0422 469 739</a>.</p>'; button.disabled=false; button.textContent='Try again'; }
+          try {
+            if (typeof window.__sacSendLead === 'function') {
+              await window.__sacSendLead(data);
+            } else {
+              var response=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+              var payload=await response.json().catch(function(){return {};});
+              if(!response.ok||!payload.ok) throw new Error(payload.error||'submission_failed');
+            }
+            if(typeof window.gtag==='function') window.gtag('event','generate_lead',{lead_path:'booking',system:data.system,service:data.service,urgency:data.urgency});
+            result.innerHTML='<p style="color:#b7f7ce"><strong>Details received.</strong> George will review the system and get back to you. For urgent faults, call <a href="tel:0422469739" style="color:#fff;font-weight:800">0422 469 739</a>. You can also <a href="/pay-online" style="color:#fff;font-weight:800">pay your invoice online</a>.</p>';
+            form.reset(); button.textContent='Sent';
+          } catch(error) {
+            if(typeof window.gtag==='function') window.gtag('event','lead_form_error',{lead_path:'booking',error:String(error.message||error)});
+            result.innerHTML='<p style="color:#ffb4a5">We could not send this just now. Please call <a href="tel:0422469739" style="color:#fff;font-weight:800">0422 469 739</a>.</p>';
+            button.disabled=false; button.textContent='Try again';
+          }
         });
         </script>
       </div>
@@ -577,7 +593,9 @@ nav{position:fixed;top:40px;left:0;right:0;z-index:1150;background:rgba(14,31,61
 <script defer src="/perf-init.js"></script>
 
   <script src="/nav.js"></script>
-<script defer src="/lead-capture.js?v=20261203-mobfix"></script>
+<script defer src="/lead-capture.js?v=20261203-cap2"></script>
 <p class="page-updated" style="color:#6a8cb5;font-size:13px;margin:0 0 24px">Last updated: 1 August 2026</p>
+
+<script defer src="/chatbot.js?v=20261203-doctor4"></script>
 </body>
 </html>
