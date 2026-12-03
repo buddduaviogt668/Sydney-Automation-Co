@@ -4177,7 +4177,16 @@
   ],
   "headers": [
     {
-      "source": "/(.*\\.(?:js|css|woff2|woff|ttf|otf|eot|ico|svg|webp|avif|jpg|jpeg|png|gif|mp4|webm))",
+      "source": "/(.*\\.(?:js|css))",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=3600"
+        }
+      ]
+    },
+    {
+      "source": "/(.*\\.(?:woff2|woff|ttf|otf|eot|ico|svg|webp|avif|jpg|jpeg|png|gif|mp4|webm))",
       "headers": [
         {
           "key": "Cache-Control",

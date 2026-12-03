@@ -9,9 +9,9 @@
     #sac-lead-trigger:hover{background:#ff8533;transform:translateY(-1px)}
     #sac-lead-backdrop{position:fixed;inset:0;background:rgba(4,15,35,.68);z-index:10050;display:none}
     #sac-lead-backdrop.open{display:block}
-    #sac-lead-panel{position:fixed;right:0;top:0;height:100%;width:min(500px,100%);background:#0e1f3d;color:#f0f4ff;z-index:10051;transform:translateX(100%);transition:transform .25s ease;overflow:auto;padding:28px 24px 40px;box-shadow:-12px 0 36px rgba(0,0,0,.3);font-family:'Barlow',sans-serif}
+    #sac-lead-panel{position:fixed;right:0;top:0;height:100%;height:100dvh;box-sizing:border-box;width:min(500px,100%);background:#0e1f3d;color:#f0f4ff;z-index:10051;transform:translateX(100%);transition:transform .25s ease;overflow:auto;padding:28px 24px 40px;box-shadow:-12px 0 36px rgba(0,0,0,.3);font-family:'Barlow',sans-serif}
     #sac-lead-backdrop.open #sac-lead-panel{transform:translateX(0)}
-    .sac-lead-close{float:right;background:transparent;border:0;color:#a8c0e0;font-size:30px;line-height:1;cursor:pointer}
+    .sac-lead-close{float:right;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:#a8c0e0;font-size:30px;line-height:1;cursor:pointer;touch-action:manipulation;border-radius:8px;margin:-6px -6px 0 0}
     .sac-lead-kicker{display:inline-block;color:#f07020;font-weight:800;letter-spacing:1px;text-transform:uppercase;font-size:12px;margin:8px 0 8px}
     #sac-lead-panel h2{font:800 32px 'Barlow Condensed',sans-serif;margin:0 42px 10px 0;color:#fff}
     #sac-lead-panel p{color:#a8c0e0;line-height:1.6;margin:0 0 18px}
@@ -106,12 +106,18 @@
     smart_home: 'Premium Smart Home Package'
   };
 
+  function sacIsMobileOrTouch() {
+    var mm = window.matchMedia;
+    return (mm && (mm('(max-width: 767px)').matches || mm('(pointer: coarse)').matches)) ||
+      window.innerWidth < 768 ||
+      (mm && mm('(hover: none)').matches && window.innerWidth < 1024);
+  }
   function track(name, params) { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); }
-  function openLead(source) { backdrop.classList.add('open'); trigger.setAttribute('aria-expanded', 'true'); track('lead_drawer_open', {source: source || 'contextual_cta', page_location: location.pathname}); setTimeout(function(){ (choice.querySelector('.sac-path') || document.getElementById('sac-lead-name')).focus(); }, 40); }
+  function openLead(source) { backdrop.classList.add('open'); trigger.setAttribute('aria-expanded', 'true'); track('lead_drawer_open', {source: source || 'contextual_cta', page_location: location.pathname}); if (!sacIsMobileOrTouch()) { setTimeout(function(){ (choice.querySelector('.sac-path') || document.getElementById('sac-lead-name')).focus(); }, 40); } }
   function closeLead() { backdrop.classList.remove('open'); trigger.setAttribute('aria-expanded', 'false'); }
   function saveDraft() { var data = {}; Array.prototype.forEach.call(form.elements, function(el){ if(el.name) data[el.name] = el.value; }); try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch(e) {} }
   function restoreDraft() { try { var data = JSON.parse(localStorage.getItem(storageKey) || '{}'); Object.keys(data).forEach(function(key){ var el = form.elements[key]; if(el) el.value = data[key]; }); if(data.path && pathLabels[data.path]) showForm(data.path, true); } catch(e) {} }
-  function showForm(path, restored) { pathField.value = path; summary.textContent = pathLabels[path]; choice.classList.remove('active'); formStep.classList.add('active'); title.textContent = path === 'urgent' ? 'Tell us about the fault' : 'Tell us about the project'; intro.textContent = path === 'urgent' ? 'Give us the essentials and call George if the system is currently down.' : 'A few useful details will help us direct your enquiry to the right next step.'; track('lead_path_selected', {lead_path:path, page_location:location.pathname, restored:!!restored}); setTimeout(function(){ document.getElementById('sac-lead-name').focus(); }, 40); }
+  function showForm(path, restored) { pathField.value = path; summary.textContent = pathLabels[path]; choice.classList.remove('active'); formStep.classList.add('active'); title.textContent = path === 'urgent' ? 'Tell us about the fault' : 'Tell us about the project'; intro.textContent = path === 'urgent' ? 'Give us the essentials and call George if the system is currently down.' : 'A few useful details will help us direct your enquiry to the right next step.'; track('lead_path_selected', {lead_path:path, page_location:location.pathname, restored:!!restored}); if (!sacIsMobileOrTouch()) { setTimeout(function(){ document.getElementById('sac-lead-name').focus(); }, 40); } }
   trigger.addEventListener('click', function(){ openLead('contextual_cta'); });
   close.addEventListener('click', closeLead);
   backdrop.addEventListener('click', function(e){ if(e.target === backdrop) closeLead(); });
@@ -150,7 +156,7 @@
      Desktop keeps it, with a larger 44px close button that sits above the
      C-Bus Doctor widget (z-index 9999) so nothing can cover it, and no
      auto-focus (which popped the keyboard and pushed the popup off-screen). */
-  var sacIsMobilePopup = (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) || window.innerWidth < 768;
+  var sacIsMobilePopup = sacIsMobileOrTouch();
   if (!document.getElementById('sac-home-popup') && !sacIsMobilePopup) {
     var sacPopupKey = 'sacHomePopupV1';
     var sacPopupThirtyDays = 30 * 24 * 60 * 60 * 1000;
@@ -191,7 +197,7 @@
       var sacPopupShown = false;
       var sacPopupShow = function (source) {
         if (sacPopupShown) return; sacPopupShown = true;
-        if (window.innerWidth < 768) return;
+        if (sacIsMobileOrTouch()) return;
         sacPopup.style.display = 'flex'; sacPopup.setAttribute('aria-hidden', 'false');
         track('lead_popup_shown', {source: source, page_location: location.pathname});
       };
