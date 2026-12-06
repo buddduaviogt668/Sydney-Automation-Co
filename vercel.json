@@ -195,11 +195,6 @@
       "permanent": true
     },
     {
-      "source": "/cbus-fault-finding-sydney",
-      "destination": "/cbus-repair-sydney",
-      "permanent": true
-    },
-    {
       "source": "/cbus-specialist-sydney.html",
       "destination": "/cbus-repair-sydney",
       "permanent": true
@@ -3802,21 +3797,6 @@
     {
       "source": "/page/:path*",
       "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/cbus-not-working-sydney",
-      "destination": "/cbus-repair-sydney",
-      "permanent": true
-    },
-    {
-      "source": "/cbus-not-working-sydney.html",
-      "destination": "/cbus-repair-sydney",
-      "permanent": true
-    },
-    {
-      "source": "/cbus-fault-finding-sydney.html",
-      "destination": "/cbus-repair-sydney",
       "permanent": true
     },
     {
