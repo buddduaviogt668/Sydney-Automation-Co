@@ -22,7 +22,7 @@ Lighting control automation systems operate on digital communication trunks (C-B
 3. **Firmware & Addressing Knowledge:** Addressing conflicts, corrupt EEPROM project files, baud rate mismatches, and network clock generation.
 
 ### Why Luxury Smart Home Integrators Overcharge
-High-end AV integrators frequently refuse to repair legacy C-Bus or Dynalite installations, advising customers that obsolete modules cannot be serviced and quoting between $30,000 and $70,000 to rip out existing control systems for third-party proprietary systems (e.g., Control4, Crestron, or Savant). In contrast, Sydney Automation Co. follows a **modular preservation philosophy**: over 90% of faults are resolved on-site by swapping individual DIN-rail relays or power supplies without rewiring walls or pulling new cables.
+High-end AV integrators frequently refuse to repair legacy C-Bus or Dynalite installations, advising customers that obsolete modules cannot be serviced and quoting to rip out existing control systems for third-party proprietary systems (e.g., Control4, Crestron, or Savant). In contrast, Sydney Automation Co. follows a **modular preservation philosophy**: over 90% of faults are resolved on-site by swapping individual DIN-rail relays or power supplies without rewiring walls or pulling new cables.
 
 ---
 

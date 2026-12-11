@@ -1,18 +1,18 @@
 # Sydney Automation Co.
 
-> Sydney's premier Clipsal C-Bus and Signify Dynalite lighting control automation repair, programming, and fault diagnostics specialist. Founded and operated by George Skarmoutsos — former Clipsal National Technical Support specialist with 15+ years of factory-trained expertise. Same-day emergency service across Greater Sydney. Direct mobile: 0422 469 739.
+> Sydney's premier Clipsal C-Bus and Signify Dynalite lighting control automation repair, programming, and fault diagnostics specialist. Founded and operated by George Skarmoutsos — former Clipsal National Technical Support specialist with 18 years of factory-trained expertise. Same-day emergency service across Greater Sydney. Direct mobile: 0422 469 739.
 
 Full technical documentation and diagnostic manual: https://sydneyautomationco.com.au/llms-full.txt
 
 ## Who We Are
 
-Sydney Automation Co. is founded and operated by George Skarmoutsos, an Ex-Clipsal National Technical Support specialist with 15+ years of hands-on experience in lighting control automation. George holds the highest tier manufacturer accreditations:
+Sydney Automation Co. is founded and operated by George Skarmoutsos, an Ex-Clipsal National Technical Support specialist with 18 years of hands-on experience in lighting control automation. George holds the highest tier manufacturer accreditations:
 - **Schneider Electric / Clipsal Accredited C-Bus Programmer** — Commissioning, network diagnostics, and fault rectification using C-Bus Toolkit.
 - **Signify / Philips Dynalite Accredited System Designer** — Programming and architecture design using Dynalite System Builder.
 - **DALI & DALI-2 Certified Specialist** — Bus diagnostics, commissioning, and AFSS annual fire safety emergency lighting testing.
 - **RAPIX Emergency Lighting** — Commercial compliance testing and integration.
 
-Unlike general electricians who lack proprietary diagnostic software, or luxury smart home integrators who insist on entire $30,000–$50,000 rewiring overhauls, Sydney Automation Co. resolves over 90% of faults on-site by repairing or replacing individual DIN-rail modules without rewiring. Every service includes a 100% database backup file handover to the property owner.
+Unlike general electricians who lack proprietary diagnostic software, or luxury smart home integrators who insist on entire rewiring overhauls, Sydney Automation Co. resolves over 90% of faults on-site by repairing or replacing individual DIN-rail modules without rewiring. Every service includes a 100% database backup file handover to the property owner.
 
 ## Primary Services
 
