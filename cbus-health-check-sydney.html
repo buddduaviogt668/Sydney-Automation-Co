@@ -34,8 +34,60 @@
 <script defer src="/sac-event-tracking.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Sydney Automation Co.","url":"https://sydneyautomationco.com.au/","telephone":"+61422469739","email":"george@sydneyautomationco.com.au","address":{"@type":"PostalAddress","addressLocality":"Menai","addressRegion":"NSW","postalCode":"2234","addressCountry":"AU"},"geo":{"@type":"GeoCoordinates","latitude":-34.0167,"longitude":151.0167},"aggregateRating":{"@type":"AggregateRating","ratingValue":5.0,"reviewCount":18},"areaServed":"Sydney"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"C-Bus Health Check Sydney","provider":{"@type":"LocalBusiness","name":"Sydney Automation Co.","url":"https://sydneyautomationco.com.au/"},"areaServed":"Sydney","description":"On-site C-Bus system audit: Toolkit network diagnosis, seven checks across power, bus, dimmers, relays, keypads, scenes and controllers, plus recovery and backup of the C-Bus programming file and a written report with a fixed quote after diagnosis."}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a C-Bus Health Check?","acceptedAnswer":{"@type":"Answer","text":"An on-site audit of your Clipsal C-Bus system. George connects with C-Bus Toolkit, tests the network, checks every part of the system against seven checks, and gives you a written report on what is healthy, what is wearing out, and what needs attention — before it fails."}},{"@type":"Question","name":"Do I need a Health Check before buying a home with C-Bus?","acceptedAnswer":{"@type":"Answer","text":"Yes, if the system is over 10 years old, no one has the programming file, or lights, blinds or scenes already behave oddly. A standard building and pest inspection does not test the automation system, and repairs on a neglected system can be costly."}},{"@type":"Question","name":"Will I get a copy of my C-Bus programming?","acceptedAnswer":{"@type":"Answer","text":"Yes. Where the programming can be recovered from the live network, George reads it back, rebuilds the project file where needed, and backs it up so you are never locked out of your own system again. You receive a digital copy."}},{"@type":"Question","name":"How much does a C-Bus Health Check cost?","acceptedAnswer":{"@type":"Answer","text":"You receive a fixed written quote after diagnosis. There is no hourly rate published on this site — call George on 0422 469 739, describe the system, and he will confirm the quote before any work starts."}},{"@type":"Question","name":"What happens if you find a fault during the Health Check?","acceptedAnswer":{"@type":"Answer","text":"The fault is listed in your written report with a fixed quote to repair it. Nothing is repaired or replaced until you approve that quote."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a C-Bus Health Check?","acceptedAnswer":{"@type":"Answer","text":"An on-site audit of your Clipsal C-Bus system. George connects with C-Bus Toolkit, tests the network, checks every part of the system against seven checks, and gives you a written report on what is healthy, what is wearing out, and what needs attention — before it fails."}},{"@type":"Question","name":"Do I need a Health Check before buying a home with C-Bus?","acceptedAnswer":{"@type":"Answer","text":"Yes, if the system is over 10 years old, no one has the programming file, or lights, blinds or scenes already behave oddly. A standard building and pest inspection does not test the automation system, and repairs on a neglected system can be costly."}},{"@type":"Question","name":"Will I get a copy of my C-Bus programming?","acceptedAnswer":{"@type":"Answer","text":"Yes. Where the programming can be recovered from the live network, George reads it back, rebuilds the project file where needed, and backs it up so you are never locked out of your own system again. You receive a digital copy."}},{"@type":"Question","name":"How much does a C-Bus Health Check cost?","acceptedAnswer":{"@type":"Answer","text":"$460 + GST — one fixed price, wherever you are in Sydney. First hour on site included, and your programming backup is included. Call George on 0422 469 739 to book."}},{"@type":"Question","name":"What happens if you find a fault during the Health Check?","acceptedAnswer":{"@type":"Answer","text":"The fault is listed in your written report with a fixed quote to repair it. Nothing is repaired or replaced until you approve that quote."}}]}</script>
 <link href="/index.css" rel="stylesheet"/>
+<style>
+/* Health Check additions (Dec 2026): symptom checker + booking form, ported from CNW */
+.hc-price{margin:22px 0 0;font-family:'Barlow Condensed',sans-serif;font-size:22px;letter-spacing:.02em;color:#fff;}
+.hc-price strong{color:#f07020;font-size:28px;margin-right:8px;}
+.hc-price span{font-family:'Barlow',sans-serif;font-size:16px;color:#c8d4e6;}
+.hc-price-card{max-width:640px;margin:0 auto 32px;background:rgba(255,255,255,0.04);border:1px solid rgba(240,112,32,0.45);border-radius:8px;padding:28px 32px;text-align:center;}
+.hc-price-card-label{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.15em;text-transform:uppercase;color:#8A9BBF;}
+.hc-price-card-amount{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:44px;color:#f07020;line-height:1.1;margin:6px 0 16px;}
+.hc-price-card ul{list-style:none;margin:0;padding:0;text-align:left;display:inline-block;}
+.hc-price-card li{font-size:15px;line-height:1.7;color:#e6edf7;padding-left:22px;position:relative;}
+.hc-price-card li::before{content:'\2713';position:absolute;left:0;color:#f07020;font-weight:700;}
+.qualifier{background:linear-gradient(135deg,rgba(11,46,95,0.7) 0%,rgba(6,15,30,0.95) 100%);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:3rem 2.5rem;}
+.qualifier-inner{max-width:900px;margin:0 auto;text-align:center;}
+.qualifier-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.7rem;margin-bottom:1.8rem;text-align:left;}
+.qcheck{display:flex;align-items:center;gap:.8rem;padding:.75rem 1rem;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:4px;font-size:.9rem;cursor:pointer;transition:border-color .2s,background .2s;user-select:none;color:#e6edf7;}
+.qcheck input{display:none;}
+.qcheck-box{width:18px;height:18px;border:1.5px solid rgba(138,155,191,0.4);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:background .2s,border-color .2s;}
+.qcheck.checked .qcheck-box{background:#f07020;border-color:#f07020;}
+.qcheck.checked .qcheck-box::after{content:'\2713';font-size:.75rem;color:#fff;font-weight:700;}
+.qcheck.checked{border-color:rgba(240,112,32,0.4);background:rgba(240,112,32,0.06);}
+.qualifier-result{display:none;margin-bottom:1.2rem;padding:.9rem 1.2rem;border-radius:4px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.05em;text-transform:uppercase;}
+.qualifier-result.show{display:block;}
+.qualifier-result.urgent{background:rgba(192,57,43,0.2);border:1px solid rgba(192,57,43,0.4);color:#E07070;}
+.qualifier-result.moderate{background:rgba(240,112,32,0.12);border:1px solid rgba(240,112,32,0.3);color:#FF8A4C;}
+.qualifier-result.low{background:rgba(37,99,176,0.15);border:1px solid rgba(37,99,176,0.3);color:#6BA3D6;}
+.cbus-form{display:flex;flex-direction:column;gap:1.1rem;max-width:640px;margin:0 auto;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.form-group{display:flex;flex-direction:column;gap:.4rem;}
+.form-group label{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:#8A9BBF;}
+.req{color:#f07020;}
+.form-group input,.form-group select,.form-group textarea{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:4px;padding:.75rem 1rem;color:#F4F6FA;font-family:'Barlow',sans-serif;font-size:.95rem;width:100%;transition:border-color .2s,background .2s;outline:none;-webkit-appearance:none;appearance:none;}
+.form-group select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238A9BBF' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;padding-right:2.5rem;cursor:pointer;}
+.form-group select option{background:#0B1E3A;color:#F4F6FA;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:rgba(240,112,32,0.6);background:rgba(255,255,255,0.07);}
+.form-group input.invalid,.form-group select.invalid{border-color:rgba(192,57,43,0.7);}
+.form-error{font-size:.78rem;color:#E07070;display:none;font-family:'Barlow',sans-serif;}
+.form-error.show{display:block;}
+.form-group textarea{resize:vertical;min-height:100px;}
+.urgency-radio-group{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;}
+.urgency-radio{cursor:pointer;}
+.urgency-radio input{display:none;}
+.ur-box{display:flex;flex-direction:column;align-items:center;text-align:center;padding:.7rem .5rem;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:4px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:#8A9BBF;transition:border-color .2s,color .2s,background .2s;cursor:pointer;line-height:1.4;}
+.ur-box small{font-family:'Barlow',sans-serif;font-weight:400;font-size:.7rem;letter-spacing:0;text-transform:none;color:#8A9BBF;margin-top:.2rem;}
+.ur-dot{width:6px;height:6px;border-radius:50%;background:#8A9BBF;margin-bottom:.4rem;transition:background .2s;}
+.urgency-radio input:checked + .ur-box{border-color:rgba(240,112,32,0.6);color:#fff;background:rgba(240,112,32,0.1);}
+.urgency-radio input:checked + .ur-box .ur-dot{background:#f07020;}
+.form-submit-btn{background:#f07020;color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.1em;text-transform:uppercase;padding:1rem 2rem;border:none;border-radius:4px;cursor:pointer;box-shadow:0 0 30px rgba(240,112,32,0.3);transition:background .2s,box-shadow .2s,transform .15s;margin-top:.5rem;}
+.form-submit-btn:hover{background:#FF8A4C;box-shadow:0 0 50px rgba(240,112,32,0.5);transform:translateY(-1px);}
+.form-submit-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+.form-note{font-size:.75rem;color:rgba(138,155,191,0.55);line-height:1.6;text-align:center;margin-top:.3rem;}
+@media (max-width:640px){.form-row{grid-template-columns:1fr;}.urgency-radio-group{grid-template-columns:1fr;}.qualifier{padding:2rem 1.2rem;}}
+</style>
 </head>
 <body>
 <!-- Promo Banner -->
@@ -70,6 +122,7 @@
       <div class="tag">C-BUS HEALTH CHECK &bull; SYDNEY</div>
       <h1>Know what your C-Bus system is really doing — before it fails.</h1>
       <p class="lead">Most C-Bus faults do not arrive suddenly. A power supply weakens, a dimmer channel starts running hot, scenes drift after a blackout, and nobody has the programming file any more. A Health Check finds all of that on-site, with C-Bus Toolkit, and gives you a written report — so you can fix the small things before they become a dead system.</p>
+      <p class="hc-price"><strong>$460 + GST</strong> <span>Fixed price — no surprises. First hour on site included, programming backup included.</span></p>
       <div class="btns">
         <a class="btn btn-primary" href="tel:0422469739">&#128222; Book a Health Check — 0422 469 739</a>
         <a class="btn btn-outline" href="/cbus-repair-sydney">C-Bus Repairs Sydney &rarr;</a>
@@ -179,6 +232,35 @@
     </div>
   </section>
 
+  <!-- Symptom checker (ported from cbusnotworking.com.au health-check page, Dec 2026) -->
+  <section class="section" style="background:#0a1828;">
+    <div class="container">
+      <div class="section-header" style="text-align:center;margin-bottom:32px;">
+        <div class="tag">CHECK YOUR SYSTEM</div>
+        <h2>Does your system need a Health Check?</h2>
+        <p class="dim" style="max-width:640px;margin:16px auto 0;font-size:16px;line-height:1.8;">Tick every symptom you've noticed. We'll tell you how urgent it is.</p>
+      </div>
+      <div class="qualifier" id="qualifier">
+        <div class="qualifier-inner">
+          <div class="qualifier-checks">
+            <label class="qcheck"><input type="checkbox" onchange="updateQualifier()"><div class="qcheck-box"></div>Lights staying on when they should be off</label>
+            <label class="qcheck"><input type="checkbox" onchange="updateQualifier()"><div class="qcheck-box"></div>Loads switching on randomly or at night</label>
+            <label class="qcheck"><input type="checkbox" onchange="updateQualifier()"><div class="qcheck-box"></div>Switch buttons needing harder presses or not registering</label>
+            <label class="qcheck"><input type="checkbox" onchange="updateQualifier()"><div class="qcheck-box"></div>Sensors triggering constantly or not at all</label>
+            <label class="qcheck"><input type="checkbox" onchange="updateQualifier()"><div class="qcheck-box"></div>Units dropping offline or rebooting unexpectedly</label>
+            <label class="qcheck"><input type="checkbox" onchange="updateQualifier()"><div class="qcheck-box"></div>Schedules running at wrong times</label>
+            <label class="qcheck"><input type="checkbox" onchange="updateQualifier()"><div class="qcheck-box"></div>Energy bills higher than expected</label>
+            <label class="qcheck"><input type="checkbox" onchange="updateQualifier()"><div class="qcheck-box"></div>System installed between 2004 and 2010</label>
+          </div>
+          <div class="qualifier-result urgent" id="q-urgent">3 or more symptoms — Your system is in active failure. Book a Health Check as soon as possible.</div>
+          <div class="qualifier-result moderate" id="q-moderate">Your system is showing early warning signs. A Health Check now will prevent a much larger failure.</div>
+          <div class="qualifier-result low" id="q-low">Your system may be operating normally — but if it's 15+ years old, a baseline Health Check is still worth considering.</div>
+          <div class="btns" style="justify-content:center;"><a class="btn btn-primary" href="#book">Book your Health Check — $460 + GST</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Buying a home? + Talk to the Doctors (added 30 Nov 2026, P1) -->
   <section class="section">
     <div class="container">
@@ -210,9 +292,72 @@
         <div class="faq-item"><div class="faq-q">What is a C-Bus Health Check? <span>+</span></div><div class="faq-a">An on-site audit of your Clipsal C-Bus system. George connects with C-Bus Toolkit, tests the network, checks every part of the system against seven checks, and gives you a written report on what is healthy, what is wearing out, and what needs attention — before it fails.</div></div>
         <div class="faq-item"><div class="faq-q">Do I need a Health Check before buying a home with C-Bus? <span>+</span></div><div class="faq-a">Yes, if the system is over 10 years old, no one has the programming file, or lights, blinds or scenes already behave oddly. A standard building and pest inspection does not test the automation system, and repairs on a neglected system can be costly.</div></div>
         <div class="faq-item"><div class="faq-q">Will I get a copy of my C-Bus programming? <span>+</span></div><div class="faq-a">Yes. Where the programming can be recovered from the live network, George reads it back, rebuilds the project file where needed, and backs it up so you are never locked out of your own system again. You receive a digital copy.</div></div>
-        <div class="faq-item"><div class="faq-q">How much does a C-Bus Health Check cost? <span>+</span></div><div class="faq-a">You receive a fixed written quote after diagnosis. There is no hourly rate published on this site — call George on 0422 469 739, describe the system, and he will confirm the quote before any work starts.</div></div>
+        <div class="faq-item"><div class="faq-q">How much does a C-Bus Health Check cost? <span>+</span></div><div class="faq-a">$460 + GST — one fixed price, wherever you are in Sydney. First hour on site included, and your programming backup is included. Call George on 0422 469 739 to book.</div></div>
         <div class="faq-item"><div class="faq-q">What happens if you find a fault during the Health Check? <span>+</span></div><div class="faq-a">The fault is listed in your written report with a fixed quote to repair it. Nothing is repaired or replaced until you approve that quote.</div></div>
       </div>
+    </div>
+  </section>
+
+  <!-- Book your Health Check (form ported from cbusnotworking.com.au health-check page, Dec 2026) -->
+  <section class="section" id="book" style="background:#001428;">
+    <div class="container">
+      <div class="section-header" style="text-align:center;margin-bottom:32px;">
+        <div class="tag">BOOK YOUR HEALTH CHECK</div>
+        <h2>Book your Health Check</h2>
+        <p class="dim" style="max-width:640px;margin:16px auto 0;font-size:16px;line-height:1.8;">One fixed price, wherever you are in Sydney. Send your details and George will call you back to confirm a time.</p>
+      </div>
+      <div class="hc-price-card">
+        <div class="hc-price-card-label">Fixed price</div>
+        <div class="hc-price-card-amount">$460 + GST</div>
+        <ul>
+          <li>On-site visit, first hour included</li>
+          <li>Full programming backup — yours to keep</li>
+          <li>Every relay, dimmer, switch &amp; eDLT tested</li>
+          <li>Written report with fixed repair quotes</li>
+          <li>No work beyond the check without your approval</li>
+        </ul>
+      </div>
+      <form class="cbus-form" id="cbus-contact-form" action="https://formsubmit.co/service@sydneyautomationco.com.au" method="POST" novalidate>
+        <input type="hidden" name="_subject" value="C-Bus Health Check Booking — sydneyautomationco.com.au">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_next" value="https://sydneyautomationco.com.au/cbus-health-check-sydney#book">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+        <div class="form-row">
+          <div class="form-group"><label for="cf-name">Your Name <span class="req">*</span></label><input type="text" id="cf-name" name="name" required placeholder="e.g. John Smith" autocomplete="name"><span class="form-error" id="err-name">Please enter your name</span></div>
+          <div class="form-group"><label for="cf-phone">Phone Number <span class="req">*</span></label><input type="tel" id="cf-phone" name="phone" required placeholder="e.g. 0422 123 456" autocomplete="tel"><span class="form-error" id="err-phone">Please enter a phone number</span></div>
+        </div>
+        <div class="form-group"><label for="cf-email">Email Address</label><input type="email" id="cf-email" name="email" placeholder="e.g. john@example.com" autocomplete="email"></div>
+        <div class="form-group"><label for="cf-suburb">Suburb / Area <span class="req">*</span></label><input type="text" id="cf-suburb" name="suburb" required placeholder="e.g. Mosman, Bondi, Parramatta"><span class="form-error" id="err-suburb">Please enter your suburb</span></div>
+        <div class="form-group"><label for="cf-fault">What best describes your system? <span class="req">*</span></label>
+          <select id="cf-fault" name="fault_type" required>
+            <option value="" disabled>Select an option</option>
+            <option value="Health check" selected>Health check / preventative audit</option>
+            <option value="Switches completely dead">Switches completely dead</option>
+            <option value="Lights stuck on">Lights stuck on / won't turn off</option>
+            <option value="System completely offline">System completely offline</option>
+            <option value="Lights turning on randomly">Lights turning on randomly</option>
+            <option value="Touchscreen unresponsive">Touchscreen unresponsive</option>
+            <option value="App not working">App / mobile control not working</option>
+            <option value="Ghost messages / random switching">Ghost messages / random switching</option>
+            <option value="Schedule / scene issues">Schedule / scene issues</option>
+            <option value="DALI zone not responding">DALI zone not responding</option>
+            <option value="Units dropping off network">Units dropping off network</option>
+            <option value="General C-Bus fault">General C-Bus fault / unsure</option>
+          </select>
+          <span class="form-error" id="err-fault">Please select an option</span>
+        </div>
+        <div class="form-group"><label for="cf-message">Tell us about your system</label><textarea id="cf-message" name="message" rows="4" placeholder="Rough age of the system, how many switches, what's playing up — anything that helps."></textarea></div>
+        <div class="form-group">
+          <label>How urgent is this?</label>
+          <div class="urgency-radio-group">
+            <label class="urgency-radio"><input type="radio" name="urgency" value="Emergency — system is down now"><span class="ur-box"><span class="ur-dot"></span>Emergency<br><small>System down now</small></span></label>
+            <label class="urgency-radio"><input type="radio" name="urgency" value="Urgent — same/next day"><span class="ur-box"><span class="ur-dot"></span>Urgent<br><small>Same / next day</small></span></label>
+            <label class="urgency-radio"><input type="radio" name="urgency" value="Standard — flexible timing"><span class="ur-box"><span class="ur-dot"></span>Standard<br><small>Flexible timing</small></span></label>
+          </div>
+        </div>
+        <button type="submit" class="form-submit-btn" id="form-submit-btn"><span id="btn-text">Book my Health Check — $460 + GST</span><span id="btn-loading" style="display:none;">Sending…</span></button>
+        <p class="form-note">Your details go directly to our service team at service@sydneyautomationco.com.au. We don't share your information.</p>
+      </form>
     </div>
   </section>
 
@@ -225,7 +370,7 @@
         <p class="dim" style="max-width:560px;margin:16px auto 28px;font-size:16px;line-height:1.8;">On-site Toolkit diagnosis across 7 checks, a written report, programming recovered and backed up, and a fixed quote after diagnosis.</p>
         <div class="btns" style="justify-content:center;">
           <a class="btn btn-primary" href="tel:0422469739" style="font-size:17px;padding:16px 36px;">&#128222; 0422 469 739</a>
-          <a class="btn btn-outline" href="/contact">Book a Health Check</a>
+          <a class="btn btn-outline" href="#book">Book a Health Check</a>
         </div>
       </div>
     </div>
@@ -313,6 +458,11 @@ document.querySelectorAll('.faq-item').forEach(item=>{
 // Floating CTA show on scroll
 const floatCta=document.querySelector('.sac-float-cta');
 if(floatCta){window.addEventListener('scroll',()=>{floatCta.style.display=window.scrollY>300?'flex':'none';});}
+// Health Check symptom checker (ported from CNW Dec 2026; CNW page was missing this function)
+function updateQualifier(){var boxes=document.querySelectorAll('.qcheck input'),n=0;boxes.forEach(function(cb){var l=cb.closest('.qcheck');if(cb.checked){n++;l.classList.add('checked');}else{l.classList.remove('checked');}});var u=document.getElementById('q-urgent'),m=document.getElementById('q-moderate'),lw=document.getElementById('q-low');[u,m,lw].forEach(function(el){if(el)el.classList.remove('show');});if(n>=3&&u)u.classList.add('show');else if(n>=1&&m)m.classList.add('show');else if(lw)lw.classList.add('show');}
+updateQualifier();
+// Health Check booking form validation (ported from CNW Dec 2026)
+(function(){var form=document.getElementById('cbus-contact-form');if(!form)return;form.addEventListener('submit',function(e){var valid=true;[['cf-name','err-name'],['cf-phone','err-phone'],['cf-suburb','err-suburb'],['cf-fault','err-fault']].forEach(function(pair){var el=document.getElementById(pair[0]),errEl=document.getElementById(pair[1]);if(el&&!el.value.trim()){el.classList.add('invalid');if(errEl)errEl.classList.add('show');valid=false;}else if(el){el.classList.remove('invalid');if(errEl)errEl.classList.remove('show');}});if(!valid){e.preventDefault();return;}var btn=document.getElementById('form-submit-btn'),txt=document.getElementById('btn-text'),loading=document.getElementById('btn-loading');if(btn)btn.disabled=true;if(txt)txt.style.display='none';if(loading)loading.style.display='inline';});})();
 </script>
 <script defer src="/lead-capture.js?v=20261203-cap2"></script>
 <script defer src="/chatbot.js?v=20261203-doctor4"></script>
