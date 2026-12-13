@@ -215,16 +215,6 @@
       "permanent": true
     },
     {
-      "source": "/dynalite-fault-finding-sydney-common-faults.html",
-      "destination": "/dynalite-repair-sydney",
-      "permanent": true
-    },
-    {
-      "source": "/dynalite-fault-finding-sydney-common-faults",
-      "destination": "/dynalite-repair-sydney",
-      "permanent": true
-    },
-    {
       "source": "/cbus-maintenance-sydney.html",
       "destination": "/building-automation-maintenance-sydney",
       "permanent": true
