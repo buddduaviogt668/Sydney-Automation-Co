@@ -5,6 +5,46 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/strata-lighting-maintenance-nsw.html",
+      "destination": "/strata-cbus-dynalite-maintenance-sydney",
+      "permanent": true
+    },
+    {
+      "source": "/strata-lighting-maintenance-nsw",
+      "destination": "/strata-cbus-dynalite-maintenance-sydney",
+      "permanent": true
+    },
+    {
+      "source": "/strata-managers-dynalite-cbus-repairs-sydney.html",
+      "destination": "/strata-managers-lighting-control-sydney",
+      "permanent": true
+    },
+    {
+      "source": "/strata-managers-dynalite-cbus-repairs-sydney",
+      "destination": "/strata-managers-lighting-control-sydney",
+      "permanent": true
+    },
+    {
+      "source": "/commercial-strata-lighting-upgrades-nsw.html",
+      "destination": "/strata-lighting-control",
+      "permanent": true
+    },
+    {
+      "source": "/commercial-strata-lighting-upgrades-nsw",
+      "destination": "/strata-lighting-control",
+      "permanent": true
+    },
+    {
+      "source": "/luxury-strata-automation-eastern-suburbs.html",
+      "destination": "/lighting-control-eastern-suburbs-strata",
+      "permanent": true
+    },
+    {
+      "source": "/luxury-strata-automation-eastern-suburbs",
+      "destination": "/lighting-control-eastern-suburbs-strata",
+      "permanent": true
+    },
+    {
       "source": "/blog/cbus-not-working-repair-guide.html",
       "destination": "/blog-cbus-not-working-repair-guide",
       "permanent": true
