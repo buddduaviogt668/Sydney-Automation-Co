@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1.0" name="viewport"/>
+<meta name="description" content="Connect your existing C-Bus to Home Assistant with a SHAC or 5500AC2 — keep every dimmer, relay and keypad, gain one dashboard, voice and real automations. No rewire."/>
+<meta content="Home Assistant + C-Bus Sydney: Keep Your Lights, Make Them Smarter | Sydney Automation Co." property="og:title"/>
+<meta content="Connect your existing C-Bus to Home Assistant with a SHAC or 5500AC2 — keep every dimmer, relay and keypad, gain one dashboard, voice and real automations. No rewire." property="og:description"/>
+<meta content="https://sydneyautomationco.com.au/blog/home-assistant-c-bus-sydney" property="og:url"/>
+<meta content="article" property="og:type"/>
+<meta content="Sydney Automation Co." property="og:site_name"/>
+<meta content="https://sydneyautomationco.com.au/og-image.jpg" property="og:image"/>
+<meta content="en_AU" property="og:locale"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Home Assistant + C-Bus Sydney: Keep Your Lights, Make Them Smarter | Sydney Automation Co." name="twitter:title"/>
+<meta content="Connect your existing C-Bus to Home Assistant with a SHAC or 5500AC2 — keep every dimmer, relay and keypad, gain one dashboard, voice and real automations. No rewire." name="twitter:description"/>
+<meta content="https://sydneyautomationco.com.au/og-image.jpg" name="twitter:image"/>
+<title>Home Assistant + C-Bus Sydney: Keep Your Lights, Make Them Smarter | Sydney Automation Co.</title>
+<meta name="geo.region" content="AU-NSW"/>
+<meta name="geo.placename" content="Sydney"/>
+<meta name="geo.position" content="-34.0167;151.0333"/>
+<meta name="ICBM" content="-34.0167, 151.0333"/>
+<meta content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" name="robots"/>
+<meta content="99c59ffacd177339" name="google-site-verification"/>
+<link href="/favicon.png" rel="icon" type="image/png"/>
+<link href="/favicon.png" rel="apple-touch-icon"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link as="style" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&amp;family=Barlow+Condensed:wght@700;800&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'" rel="preload"/>
+<noscript><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&amp;family=Barlow+Condensed:wght@700;800&amp;display=swap" rel="stylesheet"/></noscript>
+<link rel="canonical" href="https://sydneyautomationco.com.au/blog/home-assistant-c-bus-sydney"/>
+<script defer src="https://www.googletagmanager.com/gtag/js?id=G-7EZFB6GRJ3"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-7EZFB6GRJ3');</script>
+<script defer src="/sac-event-tracking.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Home Assistant + C-Bus in Sydney: Keep Your Lights, Make Them Smarter", "description": "Connect your existing C-Bus to Home Assistant with a SHAC or 5500AC2 \u2014 keep every dimmer, relay and keypad, gain one dashboard, voice and real automations. No rewire.", "author": {"@type": "Person", "name": "George Skarmoutsos", "jobTitle": "C-Bus & Dynalite Specialist Programmer"}, "publisher": {"@type": "Organization", "name": "Sydney Automation Co.", "logo": {"@type": "ImageObject", "url": "https://sydneyautomationco.com.au/favicon.png"}}, "mainEntityOfPage": "https://sydneyautomationco.com.au/blog/home-assistant-c-bus-sydney", "datePublished": "2026-12-15", "dateModified": "2026-12-15"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need to replace my dimmers or keypads?", "acceptedAnswer": {"@type": "Answer", "text": "No. The dimmers, relays, keypads and cabling all stay. The work is a controller at the switchboard plus programming \u2014 that's the entire point of bridging rather than replacing."}}, {"@type": "Question", "name": "Will my lights still work if Home Assistant or the internet goes down?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. C-Bus is a wired system that runs independently. Your wall keypads and scenes keep working with no internet and no Home Assistant \u2014 Home Assistant adds control and automation on top, it doesn't hold the lights hostage."}}, {"@type": "Question", "name": "Can I have Apple Home and Siri as well?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Home Assistant and Apple Home work well together \u2014 many households use the Home Assistant dashboard for setup and automation, and Apple Home for everyday Siri and iPhone control. We set up both as part of the same job where that's what the household wants."}}, {"@type": "Question", "name": "My system currently runs on a Wiser. Is this the same job?", "acceptedAnswer": {"@type": "Answer", "text": "Closely related \u2014 if your Wiser has died, this upgrade replaces it and lands you on Home Assistant in one move. Start with our guide Your Clipsal Wiser is dead \u2014 here's what to do next, then book a Health Check so we can confirm your network's condition before quoting."}}, {"@type": "Question", "name": "What does it cost to get started?", "acceptedAnswer": {"@type": "Answer", "text": "The upgrade itself is quoted after an on-site assessment, because controller choice depends on what's already in your board. The assessment is our Health Check at $460 + GST ($506 inc GST)."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://sydneyautomationco.com.au/"}, {"@type": "ListItem", "position": 2, "name": "Blog & Guides", "item": "https://sydneyautomationco.com.au/blog"}, {"@type": "ListItem", "position": 3, "name": "Home Assistant + C-Bus Sydney", "item": "https://sydneyautomationco.com.au/blog/home-assistant-c-bus-sydney"}]}</script>
+<link href="/index.css" rel="stylesheet"/>
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Sydney Automation Co.", "url": "https://sydneyautomationco.com.au/blog/home-assistant-c-bus-sydney", "telephone": "+61422469739", "email": "service@sydneyautomationco.com.au", "address": {"@type": "PostalAddress", "streetAddress": "Menai", "addressLocality": "Menai", "addressRegion": "NSW", "postalCode": "2234", "addressCountry": "AU"}, "geo": {"@type": "GeoCoordinates", "latitude": -34.0167, "longitude": 151.0167}, "priceRange": "$$", "aggregateRating": {"@type": "AggregateRating", "ratingValue": 5.0, "reviewCount": 18, "bestRating": 5}, "review": [{"@type": "Review", "itemReviewed": {"@type": "LocalBusiness", "name": "Sydney Automation Co."}, "reviewRating": {"@type": "Rating", "ratingValue": 5, "bestRating": 5}, "author": {"@type": "Person", "name": "Adam Ziino"}, "reviewBody": "Literally a lifesaver… George came out in 24 hours, diagnosed the problem with the CBUS system that two previous ‘specialists’ couldn’t — fixed it — and then checked in two days later to make sure it was still working."}, {"@type": "Review", "itemReviewed": {"@type": "LocalBusiness", "name": "Sydney Automation Co."}, "reviewRating": {"@type": "Rating", "ratingValue": 5, "bestRating": 5}, "author": {"@type": "Person", "name": "Liao Calvin"}, "reviewBody": "Highly recommend George for any C-Bus programming needs! He is exceptionally professional, knowledgeable, and efficient. He completed the programming flawlessly and took the time to ensure everything was running perfectly. If you want the job done right the first time, George is the person to go to. Exceptional service!"}, {"@type": "Review", "itemReviewed": {"@type": "LocalBusiness", "name": "Sydney Automation Co."}, "reviewRating": {"@type": "Rating", "ratingValue": 5, "bestRating": 5}, "author": {"@type": "Person", "name": "Emma Jane"}, "reviewBody": "George was absolutely amazing, helpful and knowledgeable with my Clovelly home and extremely experienced with cbus and the electricals throughout the house and pool. very lucky to have found his business, he was also very organised and tidy. I highly recommend him, as he went over and beyond for me. Emma"}], "areaServed": "Sydney"}</script>
+
+</head>
+<body>
+<!-- Promo Banner -->
+<div id="promo-banner" style="position:fixed;top:0;left:0;right:0;z-index:1100;height:40px;background:#f07020;display:flex;align-items:center;justify-content:center;gap:14px;font-family:'Barlow',sans-serif;">
+  <span class="pb-text" style="font-size:13px;font-weight:700;color:#fff;white-space:nowrap;">🚨 C-Bus Lights Down? Speak Directly to Ex-Clipsal Support Specialist</span>
+  <a class="pb-btn" href="tel:0422469739" style="background:#fff;color:#f07020;border:none;border-radius:5px;padding:5px 14px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;text-decoration:none;">Call George</a>
+</div>
+
+<nav> <a class="logo" href="/"> <span class="logo-main">Sydney Automation Co.</span> <span class="logo-line"></span> <span class="logo-sub">Lighting Control Specialists</span> </a> <div class="nav-phone-wrap"> <span class="nav-phone-label">Direct Service Line</span> <a class="nav-phone" href="tel:+61422469739">0422 469 739</a> </div> <div class="nav-links"> <a href="/">Home</a>
+<a href="/products">Products</a> <div class="nav-dd" id="dd-services"> <button class="nav-dd-trigger">Services</button> <div class="nav-dd-panel mega"> <div class="mega-col"> <span class="dd-label">C-Bus</span> <a href="/c-bus-programmer-sydney">C-Bus Programming</a> <a href="/cbus-repair-sydney">C-Bus Repairs Sydney</a> <a href="/cbus-upgrade-sydney">C-Bus Upgrades</a> <a href="/cbus-specialist-sydney">C-Bus Specialist</a> <a href="/cbus-relay-power-supply-replacement-sydney">C-Bus Relay Replacement</a> <a href="/c-bus-apple-homekit-sydney">C-Bus &amp; Apple HomeKit</a> <div class="dd-divider"></div> <span class="dd-label">Dynalite</span> <a href="/dynalite-programmer-sydney">Dynalite Programming</a> <a href="/dynalite-repair-sydney">Dynalite Repairs</a> <a href="/residential-dynalite-lighting-control-sydney">Residential Dynalite</a> <a href="/remote-cbus-dynalite-commissioning">Remote C-Bus &amp; Dynalite — Australia</a> <div class="dd-divider"></div> <span class="dd-label">Lighting Control</span> <a href="/lighting-control-service-sydney">Lighting Control Service</a> <a href="/carpark-lighting-upgrades-sydney">Car Park Upgrades</a> <a href="/building-lighting-upgrades-sydney">Building Lighting Upgrades</a> </div> <div class="mega-col"> <span class="dd-label">Emergency &amp; Compliance</span> <a href="/emergency-lighting-compliance-afss-sydney">AFSS &amp; Compliance Audit</a> <a href="/emergency-repair-sydney">Emergency Repair</a> <div class="dd-divider"></div> <span class="dd-label">DALI &amp; RAPIX</span> <a href="/dali-lighting-repair">DALI Lighting Repair</a> <a href="/dali2-compliance-nsw-commercial">DALI-2 Compliance</a> <a href="/what-is-rapix-sydney-buildings">What is RAPIX?</a> <div class="dd-divider"></div> <span class="dd-label">Maintenance &amp; Contracts</span> <a href="/lighting-control-maintenance-sydney">Lighting Control Maintenance</a> <a href="/cbus-maintenance-sydney">C-Bus Maintenance</a> <a href="/dynalite-maintenance-sydney">Dynalite Maintenance</a> </div> </div> </div> <div class="nav-dd" id="dd-areas"> <button class="nav-dd-trigger">Areas</button> <div class="nav-dd-panel"> <span class="dd-label">Sydney Regions</span> <a href="/shire">Sutherland Shire</a> <a href="/cbus-automation-north-shore-sydney">North Shore</a> <a href="/lighting-control-eastern-suburbs-strata">Eastern Suburbs</a> <a href="/smart-home-sydney-cbd">Sydney CBD</a> <div class="dd-divider"></div> <a href="/locations">All Service Areas &rarr;</a> </div> </div> <div class="nav-dd" id="dd-resources"> <button class="nav-dd-trigger">Resources</button> <div class="nav-dd-panel right"> <span class="dd-label">Guides &amp; Blog</span><a href="/blog">Blog</a>
+          <div class="dd-divider"></div>
+          <span class="dd-label">Brochures</span>
+          <a href="/ndis-automation-brochure">NDIS Home Automation Brochure</a>
+          <a href="/cbus-dynalite-maintenance-brochure">C-Bus / Dynalite Maintenance Brochure</a> <a href="/cbus-vs-dynalite">C-Bus vs Dynalite</a> <a href="/cbus-repair-second-opinion-sydney">Second Opinion &amp; Rescue</a> <a href="/how-to-choose-cbus-specialist-sydney">How to Choose a Specialist</a> <div class="dd-divider"></div> <span class="dd-label">Company</span> <a href="/about">About</a> <a href="/4-years-building-facilities-management-jll-pbmg">George's Background</a> </div> </div> <a href="/contact">Contact</a> <a class="nav-cta" href="tel:0422469739">&#128222; Call Now</a> </div> <a href="tel:0422469739" class="nav-mob-call">📞 Call George</a>
+    <button aria-label="Menu" class="hamburger" id="hamburger"> <span></span><span></span><span></span> </button> </nav>
+
+<div class="page">
+  <!-- Hero -->
+  <div class="hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/blog">Blog &amp; Guides</a> &rsaquo; Home Assistant + C-Bus Sydney</div>
+      <div class="tag">MODERNISATION GUIDE &bull; EX-CLIPSAL SUPPORT</div>
+      <h1>Home Assistant + C-Bus in Sydney: <span class="accent">Keep Your Lights, Make Them Smarter</span></h1>
+      <p class="lead"><strong>Quick answer:</strong> Yes — your existing C-Bus system can run on Home Assistant without replacing your dimmers, relays or keypads. A current controller such as the 5500AC2 or SHAC bridges the C-Bus network to Home Assistant, so your lights, scenes and schedules gain app control, voice and automations while the wall switches keep working as they always have.</p>
+      <div class="btns">
+        <a class="btn btn-primary" href="tel:0422469739">&#128222; Call George on 0422 469 739</a>
+        <a class="btn btn-outline" href="/cbus-health-check-sydney">Book the Health Check — $460 + GST &rarr;</a>
+      </div>
+      <div style="margin-top:28px;display:flex;flex-wrap:wrap;gap:16px;">
+        <span class="badge">&#10003; Keep Every Dimmer &amp; Keypad</span>
+        <span class="badge">&#10003; No Rewire</span>
+        <span class="badge">&#10003; Works Without Internet</span>
+        <span class="badge">&#10003; 18 Years' Experience</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trust Bar -->
+  <div class="trust-bar">
+    <div class="trust-bar-inner">
+      <div class="trust-item"><span class="dot">&#10003;</span> 18 Years' Experience — Started at Clipsal in 2008</div>
+      <div class="trust-item"><span class="dot">&#10003;</span> C-Bus &amp; Dynalite Specialist Programmer</div>
+      <div class="trust-item"><span class="dot">&#10003;</span> Diagnostic Assessment &amp; Fixed Quote</div>
+      <div class="trust-item"><span class="dot">&#10003;</span> 5.0 · 18 Five-Star Google Reviews</div>
+    </div>
+  </div>
+
+  <!-- Article Body -->
+  <section class="section">
+    <div class="container">
+<h2>Why C-Bus owners are asking for Home Assistant</h2>
+<p>C-Bus is one of the most reliable lighting control systems ever installed in Australian homes — wired, fast, and still fully supported. What dates it isn't the lighting; it's the interface. Owners want one app for the whole house, voice control that actually works, and automations that tie lighting to presence, time of day and the rest of the home. Home Assistant is where the smart-home world has landed: it's local-first, it isn't owned by a single vendor's product cycle, and it talks to almost everything. The question we hear is whether you have to choose between the reliability of C-Bus and the smarts of Home Assistant. You don't.</p>
+<h2>How the connection actually works</h2>
+<p>Honesty first, because the forums won't always give it to you: there is no official Home Assistant integration published by the C-Bus manufacturer. The connection runs through a proper C-Bus controller. The two proven routes are:</p>
+<ul>
+<li><strong>SHAC / 5500AC2 controller (our preferred route).</strong> A current SpaceLogic controller — SHAC, 5500AC2 or 5500NAC2 — sits on your C-Bus network and bridges it to Home Assistant. It's one piece of supported hardware doing the job, it's the most reliable path, and your C-Bus keeps working independently if Home Assistant is ever down. Note the 5500AC2 needs its own external regulated 24V DC power supply in the board — a detail DIY guides often miss. See our <a href="/cbus-upgrade-sydney">C-Bus upgrade options and controller routes</a>.</li>
+<li><strong>C-Gate with a network interface.</strong> Systems that already have a C-Bus network interface (CNI) can run through C-Gate software with a bridge to Home Assistant. It's a workable route where the hardware already exists, but it's a longer chain of software to maintain.</li>
+</ul>
+<p>Either way, the work is at the switchboard and in programming. Any mains-side work is carried out by the licensed electrical team we engage. Nothing in your walls changes.</p>
+<h2>What stays, what changes</h2>
+<h3>Stays exactly as it is</h3>
+<ul>
+<li>The pink C-Bus cable network</li>
+<li>Every dimmer and relay channel</li>
+<li>Every keypad and wall switch</li>
+<li>Scenes triggered from the walls</li>
+<li>Lighting that works with no internet at all</li>
+</ul>
+<h3>What you gain</h3>
+<ul>
+<li>One dashboard for lighting, blinds, climate, AV and security</li>
+<li>Automations based on presence, time and other devices</li>
+<li>Voice control, plus <a href="/c-bus-apple-homekit-sydney">Apple Home and Siri</a> layered on top if you want them</li>
+<li>Modern wall screens — a wall display or tablet showing your dashboard where the old touchscreen sat</li>
+<li>Remote access that runs locally first, not cloud-or-nothing</li>
+</ul>
+<h2>What Home Assistant doesn't do</h2>
+<p>It doesn't replace C-Bus, and it shouldn't. Your keypads keep working with Home Assistant switched off — that's the whole point of keeping a wired system underneath. Home Assistant is the smarts and the interface; C-Bus remains the backbone that actually switches and dims your lights. Be wary of any quote that involves ripping out working C-Bus hardware to go all-wireless: you'd be trading a wired backbone for batteries and Wi-Fi.</p>
+<h2>Who maintains it afterwards?</h2>
+<p>The fair question with any Home Assistant setup is what happens in two years when something updates. Our answer: the C-Bus side is documented and your programming file is handed over at completion, the bridge is set up on supported controller hardware rather than a hobby board in a cupboard, and we're a phone call away for adjustments — we already maintain C-Bus systems across Sydney. The system is also designed so a Home Assistant problem can never take your wall switches down with it.</p>
+
+      <h2>Related guides</h2>
+      <ul>
+          <li><a href="/blog/wiser-dead-what-to-do-next">Your Clipsal Wiser is dead — here&#x27;s what to do next</a></li>
+          <li><a href="/blog/c-bus-touchscreen-replacement-sydney">C-Bus touchscreen dead? Modern screen, iPad or wall display</a></li>
+          <li><a href="/cbus-upgrade-sydney">C-Bus upgrade options and controller routes</a></li>
+          <li><a href="/c-bus-apple-homekit-sydney">The HomeKit layer and wall-screen options</a></li>
+          <li><a href="/cbus-health-check-sydney">C-Bus Health Check — $460 + GST ($506 inc GST)</a></li>
+      </ul>
+
+      <div class="cta-band" style="margin-top:40px;padding:32px;border:1px solid rgba(240,112,32,0.4);border-radius:12px;">
+        <h2>Keep the C-Bus. Add the smarts.</h2>
+        <p>Set up by a C-Bus specialist programmer with 18 years&#x27; experience, who started at Clipsal in 2008. We respond within 2 business hours, same-day where we can.</p>
+        <div class="btns">
+          <a class="btn btn-primary" href="tel:+61422469739">&#128222; Call 0422 469 739</a>
+          <a class="btn btn-outline" href="/cbus-health-check-sydney">Book the Health Check &rarr;</a>
+        </div>
+        <p style="margin-top:16px;">Health Check: $460 + GST ($506 inc GST). Rated 5.0 · 18 five-star Google reviews.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background:#001428;">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:40px;">
+        <div class="tag">VERIFIED GOOGLE REVIEWS</div>
+        <h2>What Real Clients Say</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div style="color:#f07020;font-size:18px;margin-bottom:12px;">⭐⭐⭐⭐⭐</div>
+          <p class="dim" style="font-size:15px;line-height:1.8;margin-bottom:16px;">“Literally a lifesaver… George came out in 24 hours, diagnosed the problem with the CBUS system that two previous 'specialists' couldn't — fixed it — and then checked in two days later to make sure it was still working.”</p>
+          <div style="font-weight:700;color:#f0f4ff;">Adam Ziino</div>
+          <div class="dim" style="font-size:13px;">Google Review ✓ Verified</div>
+        </div>
+        <div class="card">
+          <div style="color:#f07020;font-size:18px;margin-bottom:12px;">⭐⭐⭐⭐⭐</div>
+          <p class="dim" style="font-size:15px;line-height:1.8;margin-bottom:16px;">“Highly recommend George for any C-Bus programming needs! He is exceptionally professional, knowledgeable, and efficient. He completed the programming flawlessly and took the time to ensure everything was running perfectly.”</p>
+          <div style="font-weight:700;color:#f0f4ff;">Liao Calvin</div>
+          <div class="dim" style="font-size:13px;">Google Review ✓ Verified</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="section">
+    <div class="container">
+        <div class="tag">FAQ</div>
+        <h2>Frequently Asked <span class="accent">Questions</span></h2>
+        <div class="faq-item"><div class="faq-q">Do I need to replace my dimmers or keypads? <span>+</span></div><div class="faq-a">No. The dimmers, relays, keypads and cabling all stay. The work is a controller at the switchboard plus programming — that's the entire point of bridging rather than replacing.</div></div>
+        <div class="faq-item"><div class="faq-q">Will my lights still work if Home Assistant or the internet goes down? <span>+</span></div><div class="faq-a">Yes. C-Bus is a wired system that runs independently. Your wall keypads and scenes keep working with no internet and no Home Assistant — Home Assistant adds control and automation on top, it doesn't hold the lights hostage.</div></div>
+        <div class="faq-item"><div class="faq-q">Can I have Apple Home and Siri as well? <span>+</span></div><div class="faq-a">Yes. Home Assistant and Apple Home work well together — many households use the Home Assistant dashboard for setup and automation, and Apple Home for everyday Siri and iPhone control. We set up both as part of the same job where that's what the household wants.</div></div>
+        <div class="faq-item"><div class="faq-q">My system currently runs on a Wiser. Is this the same job? <span>+</span></div><div class="faq-a">Closely related — if your Wiser has died, this upgrade replaces it and lands you on Home Assistant in one move. Start with our guide <a href="/blog/wiser-dead-what-to-do-next">Your Clipsal Wiser is dead — here's what to do next</a>, then book a Health Check so we can confirm your network's condition before quoting.</div></div>
+        <div class="faq-item"><div class="faq-q">What does it cost to get started? <span>+</span></div><div class="faq-a">The upgrade itself is quoted after an on-site assessment, because controller choice depends on what's already in your board. The assessment is our Health Check at $460 + GST ($506 inc GST).</div></div>
+    </div>
+  </section>
+</div>
+
+<!-- Floating CTA -->
+<div class="sac-float-cta">
+  <a class="sac-float-call" href="tel:0422469739">📞 Call George</a>
+  <a class="sac-float-wa" href="https://wa.me/61422469739" target="_blank" rel="noopener">💬 WhatsApp</a>
+</div>
+
+<footer>
+  <div class="footer-grid">
+    <div>
+      <a class="logo" href="/"><span class="logo-main">Sydney Automation Co.</span><span class="logo-line"></span><span class="logo-sub">Lighting Control Specialists</span></a>
+      <p class="dim" style="font-size:14px;line-height:1.7;margin-top:16px;">George is a C-Bus / Dynalite specialist programmer — 18 years' experience, started at Clipsal in 2008. Based in Menai, servicing Greater Sydney.</p>
+      <p style="margin-top:16px;"><a href="tel:0422469739" style="color:#f07020;font-weight:700;font-size:16px;">0422 469 739</a></p>
+      <p><a href="mailto:service@sydneyautomationco.com.au" style="color:#a8c0e0;font-size:14px;">service@sydneyautomationco.com.au</a></p>
+    </div>
+    <div>
+      <h4 style="font-size:13px;font-weight:700;color:#f07020;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;">Troubleshooting Guides</h4>
+      <a href="/blog-cbus-not-working-repair-guide" style="display:block;color:#a8c0e0;font-size:14px;padding:4px 0;">C-Bus Not Working Guide</a>
+      <a href="/cbus-fault-finding-sydney" style="display:block;color:#a8c0e0;font-size:14px;padding:4px 0;">C-Bus Fault Finding</a>
+      <a href="/dynalite-fault-finding-sydney-common-faults" style="display:block;color:#a8c0e0;font-size:14px;padding:4px 0;">Dynalite Common Faults</a>
+      <a href="/cbus-relay-power-supply-replacement-sydney" style="display:block;color:#a8c0e0;font-size:14px;padding:4px 0;">PSU &amp; Relay Replacement</a>
+    </div>
+    <div>
+      <h4 style="font-size:13px;font-weight:700;color:#f07020;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;">Specialist Services</h4>
+      <a href="/c-bus-programmer-sydney" style="display:block;color:#a8c0e0;font-size:14px;padding:4px 0;">C-Bus Programming</a>
+      <a href="/cbus-repair-sydney" style="display:block;color:#a8c0e0;font-size:14px;padding:4px 0;">C-Bus Repairs</a>
+      <a href="/c-bus-apple-homekit-sydney" style="display:block;color:#a8c0e0;font-size:14px;padding:4px 0;">C-Bus &amp; Apple HomeKit</a>
+      <a href="/cbus-repair-second-opinion-sydney" style="display:block;color:#a8c0e0;font-size:14px;padding:4px 0;">Second Opinion &amp; Rescue</a>
+    </div>
+  </div>
+  <div class="footer-copy">
+    <span>&copy; 2026 Sydney Automation Co. All rights reserved.</span>
+    <span>Menai NSW 2234 &bull; <a href="/privacy-policy" style="color:#6a8cb5;">Privacy</a> &bull; <a href="/terms-of-service" style="color:#6a8cb5;">Terms</a></span>
+  </div>
+</footer>
+
+<script>
+// Nav dropdowns
+document.querySelectorAll('.nav-dd').forEach(dd=>{
+  const trigger=dd.querySelector('.nav-dd-trigger');
+  const panel=dd.querySelector('.nav-dd-panel');
+  if(!trigger||!panel)return;
+  trigger.addEventListener('click',e=>{e.stopPropagation();const open=dd.classList.contains('open');document.querySelectorAll('.nav-dd').forEach(d=>d.classList.remove('open'));if(!open)dd.classList.add('open');});
+});
+document.addEventListener('click',()=>document.querySelectorAll('.nav-dd').forEach(d=>d.classList.remove('open')));
+// Hamburger
+const ham=document.getElementById('hamburger'),mob=document.getElementById('mobNav');
+if(ham&&mob)ham.addEventListener('click',()=>{ham.classList.toggle('open');mob.classList.toggle('open');});
+// FAQ accordion
+document.querySelectorAll('.faq-item').forEach(item=>{
+  item.querySelector('.faq-q').addEventListener('click',()=>{
+    const open=item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+    if(!open)item.classList.add('open');
+  });
+});
+// Floating CTA show on scroll
+const floatCta=document.querySelector('.sac-float-cta');
+if(floatCta){window.addEventListener('scroll',()=>{floatCta.style.display=window.scrollY>300?'flex':'none';});}
+</script>
+<script defer src="/lead-capture.js?v=20261203-cap2"></script>
+
+<script defer src="/chatbot.js?v=20261203-doctor4"></script>
+</body>
+</html>
