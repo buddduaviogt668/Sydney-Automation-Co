@@ -5,6 +5,16 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/blog/cbus-not-working-repair-guide.html",
+      "destination": "/blog-cbus-not-working-repair-guide",
+      "permanent": true
+    },
+    {
+      "source": "/blog/cbus-not-working-repair-guide",
+      "destination": "/blog-cbus-not-working-repair-guide",
+      "permanent": true
+    },
+    {
       "source": "/bellevue-hill-lighting-control.html",
       "destination": "/smart-home-installation-bellevue-hill",
       "permanent": true
@@ -202,16 +212,6 @@
     {
       "source": "/cbus-specialist-sydney",
       "destination": "/cbus-repair-sydney",
-      "permanent": true
-    },
-    {
-      "source": "/dynalite-not-working-sydney.html",
-      "destination": "/dynalite-repair-sydney",
-      "permanent": true
-    },
-    {
-      "source": "/dynalite-not-working-sydney",
-      "destination": "/dynalite-repair-sydney",
       "permanent": true
     },
     {
