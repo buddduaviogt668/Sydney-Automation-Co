@@ -5,6 +5,26 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/control4-lighting-repairs-cbus-replacement-sydney.html",
+      "destination": "/cbus-upgrade-sydney",
+      "permanent": true
+    },
+    {
+      "source": "/control4-lighting-repairs-cbus-replacement-sydney",
+      "destination": "/cbus-upgrade-sydney",
+      "permanent": true
+    },
+    {
+      "source": "/knx-protocol-explained-integration-sydney.html",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/knx-protocol-explained-integration-sydney",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
       "source": "/strata-lighting-maintenance-nsw.html",
       "destination": "/strata-cbus-dynalite-maintenance-sydney",
       "permanent": true
