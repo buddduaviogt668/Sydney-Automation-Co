@@ -55,16 +55,6 @@
       "permanent": true
     },
     {
-      "source": "/residential-home-automation-sydney.html",
-      "destination": "/residential-lighting-control",
-      "permanent": true
-    },
-    {
-      "source": "/residential-home-automation-sydney",
-      "destination": "/residential-lighting-control",
-      "permanent": true
-    },
-    {
       "source": "/dynalite-lighting-control-sydney.html",
       "destination": "/residential-dynalite-lighting-control-sydney",
       "permanent": true
