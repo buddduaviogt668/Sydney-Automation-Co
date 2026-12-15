@@ -320,12 +320,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://sydneyautomationco.com.au/building-managers-lighting-control-nsw</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://sydneyautomationco.com.au/c-bus-apple-homekit-sydney</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>weekly</changefreq>
@@ -626,12 +620,6 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://sydneyautomationco.com.au/cbus-specialist-sydney</loc>
-    <lastmod>2026-12-14</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
     <loc>https://sydneyautomationco.com.au/dynalite-service-contract-sydney</loc>
     <lastmod>2026-11-09</lastmod>
     <changefreq>weekly</changefreq>
@@ -780,12 +768,6 @@
     <lastmod>2026-11-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://sydneyautomationco.com.au/lighting-automation-cost-calculator-sydney</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://sydneyautomationco.com.au/lighting-control-barangaroo</loc>
@@ -1474,6 +1456,11 @@
   <url>
     <loc>https://sydneyautomationco.com.au/blog/c-bus-switches-stopped-working-power-outage</loc>
     <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sydneyautomationco.com.au/storm-damage-cbus-repair-sydney</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
