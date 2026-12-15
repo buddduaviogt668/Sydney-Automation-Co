@@ -5,6 +5,56 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/buying-house-with-cbus-dynalite-sydney",
+      "destination": "/cbus-health-check-buying-a-home-sydney",
+      "permanent": true
+    },
+    {
+      "source": "/buying-house-with-cbus-dynalite-sydney.html",
+      "destination": "/cbus-health-check-buying-a-home-sydney",
+      "permanent": true
+    },
+    {
+      "source": "/wiser-discontinued-home-assistant-sydney",
+      "destination": "/clipsal-wiser-discontinued-sydney",
+      "permanent": true
+    },
+    {
+      "source": "/wiser-discontinued-home-assistant-sydney.html",
+      "destination": "/clipsal-wiser-discontinued-sydney",
+      "permanent": true
+    },
+    {
+      "source": "/storm-damaged-cbus-dynalite-repair-sydney",
+      "destination": "/storm-damage-cbus-repair-sydney",
+      "permanent": true
+    },
+    {
+      "source": "/storm-damaged-cbus-dynalite-repair-sydney.html",
+      "destination": "/storm-damage-cbus-repair-sydney",
+      "permanent": true
+    },
+    {
+      "source": "/building-managers-lighting-control-nsw",
+      "destination": "/building-manager-lighting-support-sydney",
+      "permanent": true
+    },
+    {
+      "source": "/building-managers-lighting-control-nsw.html",
+      "destination": "/building-manager-lighting-support-sydney",
+      "permanent": true
+    },
+    {
+      "source": "/lighting-automation-cost-calculator-sydney",
+      "destination": "/cbus-health-check-sydney",
+      "permanent": true
+    },
+    {
+      "source": "/lighting-automation-cost-calculator-sydney.html",
+      "destination": "/cbus-health-check-sydney",
+      "permanent": true
+    },
+    {
       "source": "/residential-home-automation-sydney.html",
       "destination": "/residential-lighting-control",
       "permanent": true
@@ -916,42 +966,42 @@
     },
     {
       "source": "/dynalite-programmer-caringbah-south.html",
-      "destination": "/dynalite-programmer-caringbah-south",
+      "destination": "/dynalite-programmer-sydney",
       "permanent": true
     },
     {
       "source": "/dynalite-programmer-burraneer.html",
-      "destination": "/dynalite-programmer-burraneer",
+      "destination": "/dynalite-programmer-sydney",
       "permanent": true
     },
     {
       "source": "/dynalite-programmer-birchgrove.html",
-      "destination": "/dynalite-programmer-birchgrove",
+      "destination": "/dynalite-programmer-sydney",
       "permanent": true
     },
     {
       "source": "/dynalite-programmer-bellevue-hill.html",
-      "destination": "/dynalite-programmer-bellevue-hill",
+      "destination": "/dynalite-programmer-sydney",
       "permanent": true
     },
     {
       "source": "/c-bus-programmer-whale-beach.html",
-      "destination": "/c-bus-programmer-whale-beach",
+      "destination": "/c-bus-programmer-sydney",
       "permanent": true
     },
     {
       "source": "/c-bus-programmer-roseville.html",
-      "destination": "/c-bus-programmer-roseville",
+      "destination": "/c-bus-programmer-sydney",
       "permanent": true
     },
     {
       "source": "/c-bus-programmer-potts-point.html",
-      "destination": "/c-bus-programmer-potts-point",
+      "destination": "/c-bus-programmer-sydney",
       "permanent": true
     },
     {
       "source": "/c-bus-programmer-double-bay.html",
-      "destination": "/c-bus-programmer-double-bay",
+      "destination": "/c-bus-programmer-sydney",
       "permanent": true
     },
     {
@@ -3896,7 +3946,7 @@
     },
     {
       "source": "/cbus-programmer-wahroonga",
-      "destination": "/c-bus-programmer-wahroonga",
+      "destination": "/c-bus-programmer-sydney",
       "permanent": true
     },
     {
@@ -4086,22 +4136,22 @@
     },
     {
       "source": "/c-bus-programmer-bronte.html",
-      "destination": "/c-bus-programmer-bronte",
+      "destination": "/c-bus-programmer-sydney",
       "permanent": true
     },
     {
       "source": "/c-bus-programmer-burraneer.html",
-      "destination": "/c-bus-programmer-burraneer",
+      "destination": "/c-bus-programmer-sydney",
       "permanent": true
     },
     {
       "source": "/c-bus-programmer-lindfield.html",
-      "destination": "/c-bus-programmer-lindfield",
+      "destination": "/c-bus-programmer-sydney",
       "permanent": true
     },
     {
       "source": "/c-bus-programmer-manly.html",
-      "destination": "/c-bus-programmer-manly",
+      "destination": "/c-bus-programmer-sydney",
       "permanent": true
     },
     {
@@ -4111,37 +4161,37 @@
     },
     {
       "source": "/c-bus-programmer-vaucluse.html",
-      "destination": "/c-bus-programmer-vaucluse",
+      "destination": "/c-bus-programmer-sydney",
       "permanent": true
     },
     {
       "source": "/c-bus-programmer-wahroonga.html",
-      "destination": "/c-bus-programmer-wahroonga",
+      "destination": "/c-bus-programmer-sydney",
       "permanent": true
     },
     {
       "source": "/dynalite-programmer-cremorne.html",
-      "destination": "/dynalite-programmer-cremorne",
+      "destination": "/dynalite-programmer-sydney",
       "permanent": true
     },
     {
       "source": "/dynalite-programmer-eastern-suburbs.html",
-      "destination": "/dynalite-programmer-eastern-suburbs",
+      "destination": "/dynalite-programmer-sydney",
       "permanent": true
     },
     {
       "source": "/dynalite-programmer-gordon.html",
-      "destination": "/dynalite-programmer-gordon",
+      "destination": "/dynalite-programmer-sydney",
       "permanent": true
     },
     {
       "source": "/dynalite-programmer-gymea-bay.html",
-      "destination": "/dynalite-programmer-gymea-bay",
+      "destination": "/dynalite-programmer-sydney",
       "permanent": true
     },
     {
       "source": "/dynalite-programmer-st-ives.html",
-      "destination": "/dynalite-programmer-st-ives",
+      "destination": "/dynalite-programmer-sydney",
       "permanent": true
     },
     {
@@ -4221,7 +4271,7 @@
     },
     {
       "source": "/dynalite-repair-neutral-bay.html",
-      "destination": "/dynalite-repair-neutral-bay",
+      "destination": "/dynalite-repair-sydney",
       "permanent": true
     },
     {
