@@ -5,6 +5,36 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/residential-home-automation-sydney.html",
+      "destination": "/residential-lighting-control",
+      "permanent": true
+    },
+    {
+      "source": "/residential-home-automation-sydney",
+      "destination": "/residential-lighting-control",
+      "permanent": true
+    },
+    {
+      "source": "/dynalite-lighting-control-sydney.html",
+      "destination": "/residential-dynalite-lighting-control-sydney",
+      "permanent": true
+    },
+    {
+      "source": "/dynalite-lighting-control-sydney",
+      "destination": "/residential-dynalite-lighting-control-sydney",
+      "permanent": true
+    },
+    {
+      "source": "/c-bus-lighting-control-sydney.html",
+      "destination": "/residential-lighting-control",
+      "permanent": true
+    },
+    {
+      "source": "/c-bus-lighting-control-sydney",
+      "destination": "/residential-lighting-control",
+      "permanent": true
+    },
+    {
       "source": "/c-bus-vs-dynalite-vs-knx-comparison-sydney.html",
       "destination": "/cbus-vs-dynalite",
       "permanent": true
