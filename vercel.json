@@ -4273,6 +4273,36 @@
       "source": "/electricians.html",
       "destination": "/electricians",
       "permanent": true
+    },
+    {
+      "source": "/icontrol-replacement-sydney",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/icontrol-replacement-sydney.html",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/nero-environexus-replacement-sydney",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/nero-environexus-replacement-sydney.html",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/quantify-replacement-sydney",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/quantify-replacement-sydney.html",
+      "destination": "/services",
+      "permanent": true
     }
   ],
   "headers": [
